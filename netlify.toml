@@ -12,6 +12,13 @@
 [dev]
   port = 8888
 
+# Glama connector ownership verification: served as a static file (must be application/json, no redirect, no auth)
+[[headers]]
+  for = "/mcp/.well-known/glama.json"
+  [headers.values]
+    Content-Type = "application/json"
+    Cache-Control = "public, max-age=300"
+
 # Public approval page (pretty URL -> function)
 [[redirects]]
   from = "/approve/*"
