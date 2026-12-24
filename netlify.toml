@@ -33,6 +33,12 @@
   to = "/terms.html"
   status = 200
 
+# OpenAPI spec short URL: /openapi.json -> /api/v1/openapi.json
+[[redirects]]
+  from = "/openapi.json"
+  to = "/api/v1/openapi.json"
+  status = 301
+
 # Canonical domain: redirect aliases and alternate domains to https://euromcp.com (path preserved; query string passed through)
 
 [[redirects]]

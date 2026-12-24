@@ -73,7 +73,7 @@ Migrations live in `netlify/database/migrations/` and are applied automatically 
 - `src/modules/approvals/` – approvals and `ApprovalStore` implementations.
 - `src/billing/` – Stripe test-mode checkout/portal/webhook, key emails via Resend.
 - `netlify/functions/` – `api.mts` (`/api/v1/*`), `mcp.mts` (`/mcp`), `approve.mts` (`/approve/*`).
-- `distribution/` – ready-to-publish listing files (MCP Registry, Smithery, Glama, RapidAPI, Apify) and `LAUNCH_CHECKLIST.md`.
+- `distribution/` – ready-to-publish listing files (MCP Registry, Smithery, Glama, RapidAPI, Apify).
 
 ## Notice-period rules
 

@@ -103,7 +103,7 @@ describe("branding and distribution kit", () => {
       const j = JSON.parse(txt);
       expect(JSON.stringify(j)).toContain("EuroMCP");
     }
-    for (const f of ["distribution/smithery/smithery.yaml", "distribution/LAUNCH_CHECKLIST.md", "distribution/rapidapi/README.md", "distribution/apify/README.md"]) {
+    for (const f of ["distribution/smithery/smithery.yaml", "distribution/rapidapi/README.md", "distribution/apify/README.md"]) {
       expect(readFileSync(f, "utf8")).toContain("EuroMCP");
     }
   });
