@@ -1,0 +1,24 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/connector.json",
+  "name": "EuroMCP",
+  "description": "Remote MCP server for EU/DACH business workflows: ZUGFeRD/Factur-X and ebInterface e-invoices, EU VAT (VIES) and IBAN validation, template PDFs (quotes, certificates, documents), Human-in-the-Loop approvals, business days, holidays and notice periods. All 24 official EU languages.",
+  "url": "https://euromcp.com/mcp",
+  "transport": "streamable-http",
+  "homepage": "https://euromcp.com",
+  "authentication": {
+    "type": "bearer",
+    "header": "Authorization",
+    "freeKeyEndpoint": "https://euromcp.com/api/v1/keys/free"
+  },
+  "languages": ["bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "ga", "hr", "hu", "it", "lt", "lv", "mt", "nl", "pl", "pt", "ro", "sk", "sl", "sv"],
+  "legal": {
+    "impressum": "https://euromcp.com/impressum",
+    "privacy": "https://euromcp.com/privacy",
+    "terms": "https://euromcp.com/terms"
+  },
+  "maintainer": {
+    "organization": "REM Rein e.U.",
+    "email": "katyenka25@gmail.com"
+  },
+  "_comment_domain_swap": "Canonical domain: https://euromcp.com."
+}

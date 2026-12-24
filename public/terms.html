@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGB / Terms · EuroMCP</title>
+<link rel="canonical" href="https://euromcp.com/terms">
+<style>
+  :root { --navy:#1a2e5c; --muted:#5b6475; --todo:#fff4d6; --todob:#e0a800; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#1c2333; line-height:1.6; background:#f7f8fb; }
+  header { background:var(--navy); color:#fff; padding:14px 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header a { color:#fff; text-decoration:none; font-weight:600; }
+  .langbtns button { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.5); border-radius:6px; padding:4px 10px; margin-left:4px; cursor:pointer; font-size:.9rem; }
+  .langbtns button[aria-pressed="true"] { background:#fff; color:var(--navy); }
+  main { max-width:820px; margin:0 auto; padding:24px 16px 48px; background:#fff; }
+  h1 { font-size:1.7rem; margin:.2em 0 .4em; color:var(--navy); }
+  h2 { font-size:1.15rem; margin-top:1.6em; color:var(--navy); }
+  .todo { background:var(--todo); border-left:4px solid var(--todob); padding:1px 6px; border-radius:3px; font-weight:600; }
+  .notice { background:#eef3ff; border:1px solid #c9d6f5; padding:10px 14px; border-radius:8px; }
+  dl { display:grid; grid-template-columns:minmax(140px, 220px) 1fr; gap:6px 16px; }
+  dt { color:var(--muted); } dd { margin:0; }
+  [data-lang] { display:none; } [data-lang].active { display:block; }
+  footer { max-width:820px; margin:0 auto; padding:16px; color:var(--muted); font-size:.9rem; }
+  footer a { color:var(--navy); margin-right:12px; }
+  @media (max-width:560px) { dl { grid-template-columns:1fr; } dt { margin-top:6px; } }
+</style>
+</head>
+<body>
+<header>
+  <a href="/">← EuroMCP</a>
+  <div class="langbtns" role="group" aria-label="Language / Sprache / Nyelv">
+    <button type="button" data-set="de" aria-pressed="true">DE</button>
+    <button type="button" data-set="en" aria-pressed="false">EN</button>
+    <button type="button" data-set="hu" aria-pressed="false">HU</button>
+  </div>
+</header>
+<main>
+<section data-lang="de">
+  <h1>Allgemeine Geschäftsbedingungen (AGB)</h1>
+  <p class="notice">Diese AGB gelten für die Nutzung der REST-API und des MCP-Servers „EuroMCP“ sowie der Website <a href="https://euromcp.com">https://euromcp.com</a>. Stand: 24. Dezember 2026.</p>
+  <h2>1. Anbieterin</h2>
+  <dl>
+    <dt>Anbieterin</dt><dd>REM Rein e.U., Inhaberin Katalin Varga</dd>
+    <dt>Anschrift</dt><dd>Langenharterstraße 21, Tür 17, 4300 St. Valentin, Österreich</dd>
+    <dt>E-Mail / Telefon</dt><dd><a href="mailto:katyenka25@gmail.com">katyenka25@gmail.com</a> · +43 681 2072 17 71</dd>
+    <dt>Firmenbuch</dt><dd>FN 511566d, Firmenbuchgericht: Landesgericht St. Pölten</dd>
+    <dt>UID-Nummer</dt><dd>ATU69317946</dd>
+    <dt>Gewerbe</dt><dd>Dienstleistungen in der automatischen Datenverarbeitung und Informationstechnik (GISA 40326573)</dd>
+  </dl>
+  <h2>2. Geltungsbereich und Vertragspartner</h2>
+  <p>Diese AGB gelten ausschließlich gegenüber Unternehmerinnen und Unternehmern im Sinne des UGB. Verbraucherinnen und Verbraucher im Sinne des KSchG sind von der Nutzung ausgeschlossen. Mit der Registrierung, dem Erwerb eines Tarifs oder der Nutzung eines API-Schlüssels bestätigt die Kundin bzw. der Kunde, in Ausübung ihrer bzw. seiner gewerblichen oder selbständigen beruflichen Tätigkeit zu handeln, und akzeptiert diese AGB. Abweichende Bedingungen der Kundin bzw. des Kunden gelten nur, wenn wir ihnen schriftlich zugestimmt haben.</p>
+  <h2>3. Leistung</h2>
+  <p>Bereitstellung von Schnittstellen (REST-API und MCP-Server) für E-Rechnungen (ZUGFeRD/Factur-X-kompatible PDFs mit eingebettetem XML, ebInterface 6.1), UID-/USt-IdNr.- und IBAN-Prüfung, PDF-Erstellung, Human-in-the-Loop-Freigaben für KI-Agenten sowie Arbeits-, Feiertags- und Fristenberechnung in allen 24 Amtssprachen der EU. Der konkrete Leistungsumfang und die monatlichen Kontingente ergeben sich aus dem gewählten Tarif laut Website.</p>
+  <h2>4. API-Schlüssel und Tarife</h2>
+  <p>Die Nutzung erfordert einen API-Schlüssel. Der Schlüssel ist geheim zu halten und darf nicht an unberechtigte Dritte weitergegeben werden; die Kundin bzw. der Kunde ist für die über ihren bzw. seinen Schlüssel erfolgende Nutzung verantwortlich. Bei missbräuchlicher Nutzung, Weitergabe oder Zahlungsverzug können wir den Schlüssel sperren.</p>
+  <h2>5. Preise und Zahlung</h2>
+  <p>Es gelten die auf der Website angegebenen Preise. Kostenpflichtige Tarife werden als monatliches Abonnement über Stripe abgerechnet und im Voraus fällig. Kostenlose Tarife können Kontingent- und Funktionsbeschränkungen unterliegen.</p>
+  <h2>6. Pflichten der Kundin bzw. des Kunden</h2>
+  <p>Die Kundin bzw. der Kunde darf den Dienst nicht rechtswidrig oder zur Beeinträchtigung des Betriebs nutzen (z. B. Umgehung von Kontingenten, automatisierte Massenanfragen über das Kontingent hinaus, Angriffe auf die Infrastruktur). Soweit über den Dienst personenbezogene Daten Dritter verarbeitet werden, ist die Kundin bzw. der Kunde dafür verantwortlich, dass hierfür eine Rechtsgrundlage besteht und die betroffenen Personen informiert sind.</p>
+  <h2>7. Keine Rechts- oder Steuerberatung</h2>
+  <p>Berechnungen von Kündigungs-, Zahlungs- und sonstigen Fristen verwenden gesetzliche Standardregeln (z. B. AngG, ABGB, BGB). Sie stellen keine Rechtsberatung dar; Kollektivverträge, Arbeitsverträge oder Sonderregelungen können abweichen. Ergebnisse sind vor Verwendung fachlich zu prüfen. Die Prüfung von UID-Nummern und IBAN ersetzt keine eigene Sorgfaltsprüfung. Online-Prüfungen von USt-IdNrn. hängen vom amtlichen VIES-Dienst der Europäischen Kommission und den nationalen Registern ab; deren Verfügbarkeit und Datenstand liegen außerhalb unseres Einflussbereichs.</p>
+  <h2>8. E-Rechnungen und PDFs</h2>
+  <p>Erzeugte E-Rechnungen sind Factur-X-kompatibel (ZUGFeRD 2.x / Factur-X, Profil EN 16931) bzw. entsprechen ebInterface 6.1. Die Kundin bzw. der Kunde ist für die inhaltliche Richtigkeit der übermittelten Daten, die Aufbewahrung der erzeugten Dokumente und die Einhaltung steuerlicher Pflichten verantwortlich. Inhalte von Anfragen werden nach der Bearbeitung nicht dauerhaft bei uns gespeichert.</p>
+  <h2>9. Human-in-the-Loop-Freigaben</h2>
+  <p>Freigabeanfragen dienen dazu, Entscheidungen von KI-Agenten durch einen Menschen bestätigen zu lassen. Die Entscheidung trifft die von der Kundin bzw. dem Kunden bestimmte Person; wir stellen nur die technische Abwicklung bereit. Für die Folgen einer Freigabe oder Ablehnung ist die Kundin bzw. der Kunde verantwortlich.</p>
+  <h2>10. Verfügbarkeit</h2>
+  <p>Wir bemühen uns um einen möglichst unterbrechungsfreien Betrieb, schulden jedoch keine bestimmte Verfügbarkeit und geben keine Verfügbarkeitsgarantie (kein SLA), sofern nicht schriftlich etwas anderes vereinbart wurde. Wartungsarbeiten, Störungen bei Drittanbietern (z. B. Hosting, VIES) oder höhere Gewalt können zu Unterbrechungen führen. Wir dürfen den Dienst weiterentwickeln und einzelne Funktionen anpassen, sofern der wesentliche Leistungsumfang erhalten bleibt.</p>
+  <h2>11. Haftung</h2>
+  <p>Die Anbieterin haftet unbeschränkt für Vorsatz und grobe Fahrlässigkeit sowie für Personenschäden. Für leichte Fahrlässigkeit haftet sie nur bei Verletzung wesentlicher Vertragspflichten (Kardinalpflichten) und beschränkt auf den bei Vertragsschluss vorhersehbaren, vertragstypischen Schaden. Die Haftung für leichte Fahrlässigkeit ist der Höhe nach auf die von der Kundin bzw. dem Kunden in den letzten zwölf Monaten vor dem schadensverursachenden Ereignis für den Dienst bezahlten Entgelte beschränkt. Die Haftung für entgangenen Gewinn, mittelbare Schäden und Folgeschäden ist bei leichter Fahrlässigkeit ausgeschlossen. Die Anbieterin haftet nicht für Ergebnisse, die auf unrichtigen oder unvollständigen Eingaben der Kundin bzw. des Kunden oder auf Daten externer Dienste (z. B. VIES) beruhen. Zwingende gesetzliche Haftungsbestimmungen bleiben unberührt.</p>
+  <h2>12. Datenschutz und Auftragsverarbeitung</h2>
+  <p>Informationen zur Verarbeitung personenbezogener Daten enthält unsere <a href="/privacy">Datenschutzerklärung</a>. Soweit wir im Rahmen des Dienstes personenbezogene Daten im Auftrag der Kundin bzw. des Kunden verarbeiten, schließen die Parteien auf Anfrage einen Auftragsverarbeitungsvertrag gemäß Art. 28 DSGVO ab; Anfragen bitte an <a href="mailto:katyenka25@gmail.com">katyenka25@gmail.com</a>.</p>
+  <h2>13. Laufzeit und Kündigung</h2>
+  <p>Kostenpflichtige Abonnements laufen auf unbestimmte Zeit, verlängern sich monatlich und können jederzeit über das Stripe-Kundenportal gekündigt werden. Die Kündigung wird zum Ende des laufenden Abrechnungszeitraums wirksam; bis dahin bleibt der Zugang bestehen. Bereits bezahlte Entgelte werden für den laufenden Abrechnungszeitraum nicht anteilig erstattet. Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt. Kostenlose API-Schlüssel können jederzeit durch Mitteilung an uns beendet werden.</p>
+  <h2>14. Änderungen dieser AGB</h2>
+  <p>Wir können diese AGB mit Wirkung für die Zukunft ändern, etwa bei Änderungen des Dienstes oder der Rechtslage. Über wesentliche Änderungen informieren wir bestehende Kundinnen und Kunden mindestens 30 Tage vor Inkrafttreten per E-Mail. Widerspricht die Kundin bzw. der Kunde nicht bis zum Inkrafttreten, gelten die Änderungen als angenommen; auf das Widerspruchsrecht und die Möglichkeit zur Kündigung wird im Hinweis gesondert hingewiesen.</p>
+  <h2>15. Anwendbares Recht und Gerichtsstand</h2>
+  <p>Es gilt österreichisches Recht unter Ausschluss des UN-Kaufrechts und der Kollisionsnormen des internationalen Privatrechts. Ausschließlicher Gerichtsstand für alle Streitigkeiten aus oder im Zusammenhang mit diesem Vertrag ist, soweit gesetzlich zulässig, das sachlich zuständige Gericht in St. Pölten (Landesgericht St. Pölten bzw. Bezirksgericht St. Pölten).</p>
+  <h2>16. Schlussbestimmungen</h2>
+  <p>Sollten einzelne Bestimmungen dieser AGB unwirksam sein, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt. Diese AGB sind in deutscher, englischer und ungarischer Sprache verfügbar; bei Abweichungen ist die deutsche Fassung maßgeblich.</p>
+</section>
+<section data-lang="en">
+  <h1>Terms of service</h1>
+  <p class="notice">These terms apply to the use of the “EuroMCP” REST API and MCP server and the website <a href="https://euromcp.com">https://euromcp.com</a>. Last updated: 24 December 2026.</p>
+  <h2>1. Provider</h2>
+  <dl>
+    <dt>Provider</dt><dd>REM Rein e.U., owner Katalin Varga</dd>
+    <dt>Address</dt><dd>Langenharterstraße 21, Tür 17, 4300 St. Valentin, Austria</dd>
+    <dt>Email / phone</dt><dd><a href="mailto:katyenka25@gmail.com">katyenka25@gmail.com</a> · +43 681 2072 17 71</dd>
+    <dt>Company register</dt><dd>FN 511566d, registry court: Landesgericht St. Pölten</dd>
+    <dt>VAT ID</dt><dd>ATU69317946</dd>
+    <dt>Trade</dt><dd>Services in automatic data processing and information technology (GISA 40326573)</dd>
+  </dl>
+  <h2>2. Scope and contracting parties</h2>
+  <p>These terms apply exclusively to businesses (entrepreneurs within the meaning of the Austrian Commercial Code, UGB). Consumers within the meaning of the Austrian Consumer Protection Act (KSchG) are excluded from using the service. By registering, purchasing a plan or using an API key, the customer confirms that it acts in the course of its commercial or self-employed professional activity and accepts these terms. Customer terms that deviate from these terms apply only if we have agreed to them in writing.</p>
+  <h2>3. Service</h2>
+  <p>Provision of interfaces (REST API and MCP server) for e-invoices (Factur-X compatible PDFs with embedded XML, ebInterface 6.1), VAT ID and IBAN validation, PDF generation, human-in-the-loop approvals for AI agents, and business-day, holiday and deadline calculation in all 24 official EU languages. The exact scope and monthly quotas depend on the chosen plan as described on the website.</p>
+  <h2>4. API keys and plans</h2>
+  <p>Use requires an API key. The key must be kept secret and must not be shared with unauthorised third parties; the customer is responsible for use made with its key. We may suspend a key in case of misuse, sharing or late payment.</p>
+  <h2>5. Prices and payment</h2>
+  <p>The prices stated on the website apply. Paid plans are billed monthly in advance as a subscription via Stripe. Free plans may be subject to quota and feature limits.</p>
+  <h2>6. Customer obligations</h2>
+  <p>The customer must not use the service unlawfully or in a way that impairs its operation (e.g. circumventing quotas, automated bulk requests beyond the quota, attacks on the infrastructure). Where personal data of third parties is processed through the service, the customer is responsible for having a legal basis and for informing the data subjects.</p>
+  <h2>7. No legal or tax advice</h2>
+  <p>Notice-period, payment-deadline and other deadline calculations use statutory defaults (e.g. Austrian AngG, ABGB, German BGB). They do not constitute legal advice; collective agreements, employment contracts or special rules may differ. Check results with a qualified professional before relying on them. VAT ID and IBAN checks do not replace your own due diligence. Online VAT ID checks depend on the European Commission’s official VIES service and national registers; their availability and data status are beyond our control.</p>
+  <h2>8. E-invoices and PDFs</h2>
+  <p>Generated e-invoices are Factur-X compatible (ZUGFeRD 2.x / Factur-X, EN 16931 profile) or conform to ebInterface 6.1. The customer is responsible for the accuracy of the submitted data, for retaining the generated documents and for compliance with tax obligations. Request content is not stored permanently by us after processing.</p>
+  <h2>9. Human-in-the-loop approvals</h2>
+  <p>Approval requests allow decisions of AI agents to be confirmed by a human. The decision is made by the person designated by the customer; we only provide the technical process. The customer is responsible for the consequences of an approval or rejection.</p>
+  <h2>10. Availability</h2>
+  <p>We aim to keep the service running without interruption, but we do not owe any specific availability and give no uptime guarantee (no SLA) unless agreed otherwise in writing. Maintenance, failures of third-party providers (e.g. hosting, VIES) or force majeure may cause interruptions. We may further develop the service and adjust individual features, provided the essential scope of the service is preserved.</p>
+  <h2>11. Liability</h2>
+  <p>The provider is fully liable for intent and gross negligence and for personal injury. For slight negligence, liability applies only for breach of essential contractual duties (cardinal duties) and is limited to the typical, foreseeable damage at the time the contract was concluded. For slight negligence, liability is limited in amount to the fees paid by the customer for the service in the twelve months preceding the damaging event. Liability for lost profit, indirect damage and consequential damage is excluded in cases of slight negligence. The provider is not liable for results based on incorrect or incomplete customer input or on data from external services (e.g. VIES). Mandatory statutory liability provisions remain unaffected.</p>
+  <h2>12. Data protection and processing agreement</h2>
+  <p>Information on the processing of personal data is provided in our <a href="/privacy">privacy policy</a>. Where we process personal data on behalf of the customer as part of the service, the parties conclude a data processing agreement pursuant to Art. 28 GDPR on request; please contact <a href="mailto:katyenka25@gmail.com">katyenka25@gmail.com</a>.</p>
+  <h2>13. Term and cancellation</h2>
+  <p>Paid subscriptions run for an indefinite period, renew monthly and can be cancelled at any time via the Stripe customer portal. Cancellation takes effect at the end of the current billing period; access remains available until then. Fees already paid are not refunded pro rata for the current billing period. The right to terminate for good cause remains unaffected. Free API keys can be terminated at any time by notifying us.</p>
+  <h2>14. Changes to these terms</h2>
+  <p>We may amend these terms with effect for the future, for example if the service or the legal situation changes. We inform existing customers of material changes by email at least 30 days before they take effect. If the customer does not object before they take effect, the changes are deemed accepted; the notice will specifically point out the right to object and the option to cancel.</p>
+  <h2>15. Governing law and jurisdiction</h2>
+  <p>Austrian law applies, excluding the UN Convention on Contracts for the International Sale of Goods and the conflict-of-law rules of private international law. To the extent permitted by law, the court with subject-matter jurisdiction in St. Pölten (Landesgericht St. Pölten or Bezirksgericht St. Pölten) has exclusive jurisdiction over all disputes arising from or in connection with this contract.</p>
+  <h2>16. Final provisions</h2>
+  <p>If individual provisions of these terms are invalid, the validity of the remaining provisions is not affected. These terms are available in German, English and Hungarian; in case of discrepancies, the German version prevails.</p>
+</section>
+<section data-lang="hu">
+  <h1>Általános szerződési feltételek (ÁSZF)</h1>
+  <p class="notice">Ezek a feltételek az „EuroMCP” REST API és MCP-szerver, valamint a <a href="https://euromcp.com">https://euromcp.com</a> weboldal használatára vonatkoznak. Utolsó frissítés: 2026. december 24.</p>
+  <h2>1. Szolgáltató</h2>
+  <dl>
+    <dt>Szolgáltató</dt><dd>REM Rein e.U., tulajdonos: Varga Katalin</dd>
+    <dt>Cím</dt><dd>Langenharterstraße 21, Tür 17, 4300 St. Valentin, Ausztria</dd>
+    <dt>E-mail / telefon</dt><dd><a href="mailto:katyenka25@gmail.com">katyenka25@gmail.com</a> · +43 681 2072 17 71</dd>
+    <dt>Cégjegyzék</dt><dd>FN 511566d, cégbíróság: Landesgericht St. Pölten</dd>
+    <dt>Adószám (UID)</dt><dd>ATU69317946</dd>
+    <dt>Tevékenység</dt><dd>Automatikus adatfeldolgozási és információtechnológiai szolgáltatások (GISA 40326573)</dd>
+  </dl>
+  <h2>2. Hatály és szerződő felek</h2>
+  <p>Ezek a feltételek kizárólag az osztrák kereskedelmi törvénykönyv (UGB) szerinti vállalkozókra vonatkoznak. Az osztrák fogyasztóvédelmi törvény (KSchG) szerinti fogyasztók a szolgáltatás használatából ki vannak zárva. A regisztrációval, csomag vásárlásával vagy API-kulcs használatával az ügyfél megerősíti, hogy kereskedelmi vagy önálló szakmai tevékenysége körében jár el, és elfogadja ezeket a feltételeket. Az ügyfél eltérő feltételei csak akkor érvényesek, ha azokhoz írásban hozzájárultunk.</p>
+  <h2>3. Szolgáltatás</h2>
+  <p>Felületek (REST API és MCP-szerver) biztosítása e-számlákhoz (Factur-X-kompatibilis PDF beágyazott XML-lel, ebInterface 6.1), adószám- és IBAN-ellenőrzéshez, PDF-készítéshez, MI-ügynökök emberi jóváhagyásához, valamint munkanap-, ünnepnap- és határidő-számításhoz az EU mind a 24 hivatalos nyelvén. A pontos szolgáltatási kör és a havi keretek a weboldalon feltüntetett, választott csomagtól függenek.</p>
+  <h2>4. API-kulcsok és csomagok</h2>
+  <p>A használathoz API-kulcs szükséges. A kulcsot titokban kell tartani, és nem szabad illetéktelen harmadik személyeknek továbbadni; a kulcsával történő használatért az ügyfél felel. Visszaélés, továbbadás vagy fizetési késedelem esetén a kulcsot letilthatjuk.</p>
+  <h2>5. Árak és fizetés</h2>
+  <p>A weboldalon feltüntetett árak érvényesek. A fizetős csomagokat havi előfizetésként, előre, a Stripe-on keresztül számlázzuk. Az ingyenes csomagokra keret- és funkciókorlátok vonatkozhatnak.</p>
+  <h2>6. Az ügyfél kötelezettségei</h2>
+  <p>Az ügyfél nem használhatja a szolgáltatást jogellenesen vagy a működését veszélyeztető módon (pl. keretek megkerülése, a kereten felüli automatizált tömeges kérések, az infrastruktúra elleni támadások). Amennyiben a szolgáltatáson keresztül harmadik személyek személyes adatait kezelik, az ügyfél felel azért, hogy ehhez jogalap álljon rendelkezésre, és hogy az érintetteket tájékoztassák.</p>
+  <h2>7. Nem jogi vagy adótanácsadás</h2>
+  <p>A felmondási, fizetési és egyéb határidők számítása törvényi alapértelmezéseket használ (pl. osztrák AngG, ABGB, német BGB). Ez nem minősül jogi tanácsadásnak; a kollektív szerződések, munkaszerződések vagy különös szabályok eltérhetnek. Az eredményeket felhasználás előtt szakemberrel ellenőriztesse. Az adószám- és IBAN-ellenőrzés nem helyettesíti a saját gondossági vizsgálatot. Az online adószám-ellenőrzés az Európai Bizottság hivatalos VIES-szolgáltatásától és a nemzeti nyilvántartásoktól függ; ezek rendelkezésre állása és adatállapota kívül esik a befolyásunkon.</p>
+  <h2>8. E-számlák és PDF-ek</h2>
+  <p>Az elkészített e-számlák Factur-X-kompatibilisek (ZUGFeRD 2.x / Factur-X, EN 16931 profil), illetve megfelelnek az ebInterface 6.1 szabványnak. A megadott adatok helyességéért, az elkészített dokumentumok megőrzéséért és az adózási kötelezettségek betartásáért az ügyfél felel. A kérések tartalmát a feldolgozás után tartósan nem tároljuk.</p>
+  <h2>9. Emberi jóváhagyások (human-in-the-loop)</h2>
+  <p>A jóváhagyási kérések arra szolgálnak, hogy MI-ügynökök döntéseit ember erősítse meg. A döntést az ügyfél által kijelölt személy hozza meg; mi csak a technikai lebonyolítást biztosítjuk. A jóváhagyás vagy elutasítás következményeiért az ügyfél felel.</p>
+  <h2>10. Rendelkezésre állás</h2>
+  <p>Törekedünk a lehető legzavartalanabb működésre, de – eltérő írásbeli megállapodás hiányában – nem vállalunk meghatározott rendelkezésre állást, és nem adunk rendelkezésre állási garanciát (nincs SLA). Karbantartás, harmadik fél szolgáltatók (pl. tárhely, VIES) hibái vagy vis maior miatt kimaradások előfordulhatnak. A szolgáltatást továbbfejleszthetjük és egyes funkciókat módosíthatunk, amennyiben a szolgáltatás lényeges köre megmarad.</p>
+  <h2>11. Felelősség</h2>
+  <p>A szolgáltató szándékosság és súlyos gondatlanság, valamint személyi sérülés esetén korlátlanul felel. Enyhe gondatlanság esetén csak lényeges szerződéses kötelezettségek (kardinális kötelezettségek) megszegéséért felel, a szerződéskötéskor előrelátható, szerződéstípusra jellemző kár mértékéig. Enyhe gondatlanság esetén a felelősség összege a kárt okozó eseményt megelőző tizenkét hónapban az ügyfél által a szolgáltatásért fizetett díjakra korlátozódik. Enyhe gondatlanság esetén kizárt az elmaradt haszonért, a közvetett és a következményi károkért való felelősség. A szolgáltató nem felel az ügyfél hibás vagy hiányos bemenetén, illetve külső szolgáltatások (pl. VIES) adatain alapuló eredményekért. A kötelező törvényi felelősségi szabályok érintetlenek maradnak.</p>
+  <h2>12. Adatvédelem és adatfeldolgozási szerződés</h2>
+  <p>A személyes adatok kezeléséről <a href="/privacy">adatvédelmi tájékoztatónk</a> ad információt. Amennyiben a szolgáltatás keretében az ügyfél megbízásából személyes adatokat kezelünk, a felek kérésre a GDPR 28. cikke szerinti adatfeldolgozási szerződést kötnek; kérjük, keressen minket a <a href="mailto:katyenka25@gmail.com">katyenka25@gmail.com</a> címen.</p>
+  <h2>13. Időtartam és felmondás</h2>
+  <p>A fizetős előfizetések határozatlan időre szólnak, havonta megújulnak, és a Stripe ügyfélportálon bármikor felmondhatók. A felmondás a folyó számlázási időszak végén lép hatályba; a hozzáférés addig megmarad. A már megfizetett díjakat a folyó számlázási időszakra időarányosan nem térítjük vissza. A fontos okból történő rendkívüli felmondás joga érintetlen marad. Az ingyenes API-kulcsok nekünk küldött értesítéssel bármikor megszüntethetők.</p>
+  <h2>14. A feltételek módosítása</h2>
+  <p>Ezeket a feltételeket a jövőre nézve módosíthatjuk, például a szolgáltatás vagy a jogi helyzet változása esetén. A lényeges módosításokról a meglévő ügyfeleket legalább 30 nappal a hatálybalépés előtt e-mailben tájékoztatjuk. Ha az ügyfél a hatálybalépésig nem tiltakozik, a módosításokat elfogadottnak tekintjük; a tájékoztatás külön felhívja a figyelmet a tiltakozás jogára és a felmondás lehetőségére.</p>
+  <h2>15. Alkalmazandó jog és illetékesség</h2>
+  <p>Az osztrák jog irányadó, az ENSZ vételi egyezmény és a nemzetközi magánjog kollíziós szabályainak kizárásával. A szerződésből eredő vagy azzal kapcsolatos valamennyi jogvita tekintetében – a törvény által megengedett mértékben – a St. Pölten-i, hatáskörrel rendelkező bíróság (Landesgericht St. Pölten, illetve Bezirksgericht St. Pölten) kizárólagosan illetékes.</p>
+  <h2>16. Záró rendelkezések</h2>
+  <p>Ha e feltételek valamely rendelkezése érvénytelen, a többi rendelkezés érvényessége érintetlen marad. A feltételek német, angol és magyar nyelven érhetők el; eltérés esetén a német változat az irányadó.</p>
+</section>
+</main>
+<footer>
+  <a href="/impressum">Impressum</a><a href="/privacy">Datenschutz / Privacy / Adatvédelem</a><a href="/terms">AGB / Terms / Feltételek</a><a href="/">Home</a>
+</footer>
+<script>
+(function () {
+  var langs = ["de", "en", "hu"];
+  function pick() {
+    var q = new URLSearchParams(location.search).get("lang");
+    if (langs.indexOf(q) >= 0) return q;
+    try { var s = localStorage.getItem("euai_legal_lang"); if (langs.indexOf(s) >= 0) return s; } catch (e) {}
+    var nav = (navigator.languages || [navigator.language || "de"]).map(function (x) { return String(x).slice(0, 2).toLowerCase(); });
+    for (var i = 0; i < nav.length; i++) if (langs.indexOf(nav[i]) >= 0) return nav[i];
+    return "de";
+  }
+  function show(l) {
+    document.querySelectorAll("[data-lang]").forEach(function (el) { el.classList.toggle("active", el.getAttribute("data-lang") === l); });
+    document.querySelectorAll(".langbtns button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.set === l)); });
+    document.documentElement.lang = l;
+    try { localStorage.setItem("euai_legal_lang", l); } catch (e) {}
+  }
+  document.querySelectorAll(".langbtns button").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.set); }); });
+  show(pick());
+})();
+<\/script>
+</body>
+</html>

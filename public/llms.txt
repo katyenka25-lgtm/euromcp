@@ -1,0 +1,61 @@
+# EuroMCP
+
+Canonical site: https://euromcp.com (paths below are relative to https://euromcp.com)
+
+> EU/DACH business tools for AI agents: e-invoice generation & parsing (ZUGFeRD 2.x / Factur-X PDF + XML, Austrian ebInterface 6.1),
+> VAT (VIES/UID) & IBAN validation, template PDF generation (quotes, certificates, documents), Human-in-the-Loop approvals,
+> and a business-day / holiday / notice-period engine — in all 24 official EU languages: bg, cs, da, de, el, en, es, et, fi, fr, ga, hr, hu, it, lt, lv, mt, nl, pl, pt, ro, sk, sl, sv.
+
+## Endpoints
+
+- REST base: /api/v1
+- OpenAPI 3.1: /api/v1/openapi.json
+- MCP (Streamable HTTP, stateless): POST /mcp
+- Health: /api/v1/health
+- Free API key (self-service): POST /api/v1/keys/free  body: {"email":"you@example.com"}
+- Public approval page (no API key, protected by unguessable token): GET/POST /approve/<token>
+
+Authentication: header "Authorization: Bearer <API_KEY>" (MCP also accepts ?api_key=).
+
+## REST operations (POST unless noted)
+
+Module 1 – EU/DACH e-invoices
+- /api/v1/einvoice/generate — {"format": "zugferd-pdf|zugferd-xml|ebinterface-xml", "locale": "hu", "invoiceNumber": "...", "issueDate": "YYYY-MM-DD", "dueDate": "...", "seller": {...}, "buyer": {...}, "items": [{"description": "...", "quantity": 1, "unitPrice": 100, "vatRate": 20}], "payment": {"iban": "...", "bic": "..."}}
+  zugferd-pdf (default) = invoice PDF in all 24 official EU languages with embedded factur-x.xml (EN 16931 CII) + PDF/A-3 XMP; returns pdfBase64 + xml. Add ?format=pdf or ?format=xml for the raw file.
+- /api/v1/einvoice/parse — {"xml": "..."} or {"pdfBase64": "..."}; detects zugferd-cii | ebinterface | ubl and returns unified JSON (seller, buyer, items, taxBreakdown, totals, payment).
+
+Module 2 – VAT & IBAN
+- /api/v1/vat-iban/validate-iban — {"iban": "..."}: ISO 13616 / mod-97, EU/EEA + CH/UK, bank/branch codes
+- /api/v1/vat-iban/validate-vat — {"vatNumber": "...", "checkVies": false}: format check for 27 EU states, optional live VIES
+
+Module 3 – PDF templates
+- /api/v1/pdf/generate — {"template": "quote|certificate|document", "language": "ro", "data": {...}}; add ?format=pdf for raw PDF
+
+Module 4 – Human-in-the-Loop approvals
+- /api/v1/approvals/create — {"title": "...", "summary": "...", "details": {...}, "locale": "de", "expiresInMinutes": 1440, "callbackUrl": "https://...", "approverEmail": "..."} -> id, status "pending", approvalUrl, expiresAt, emailSent
+- /api/v1/approvals/get — {"id": "apr_..."}; also GET /api/v1/approvals/{id}
+- /api/v1/approvals/list — {"status": "pending", "limit": 50}
+- /api/v1/approvals/cancel — {"id": "apr_..."}
+  Typical agent flow: create_approval -> show approvalUrl to the human -> poll get_approval until status is approved/rejected/expired/canceled.
+
+Module 5 – Business days & notice periods
+- /api/v1/deadlines/holidays — {"country": "AT", "year": 2026, "region": "W"}
+- /api/v1/deadlines/is-business-day — {"date": "YYYY-MM-DD", "country": "AT", "region": "W"}
+- /api/v1/deadlines/add-business-days — {"startDate": "...", "businessDays": 5, "country": "DE", "region": "BY"}
+- /api/v1/deadlines/business-days-between — {"startDate": "...", "endDate": "...", "country": "HU"}
+- /api/v1/deadlines/notice-period — {"rule": "at_angg_employer", "noticeDate": "...", "yearsOfService": 1, "locale": "hu"}
+
+Account
+- GET /api/v1/account/usage — plan and remaining monthly quota
+
+Holiday countries: AT, DE, HU, FR, IT, NL, ES, PL, CZ, SK (regions for AT, DE, FR Alsace-Moselle).
+VAT categories for e-invoices (EN 16931): S standard (20/19/10/7 %), AE reverse charge, Z zero rated, E exempt.
+
+## MCP tools
+
+generate_einvoice, parse_einvoice, validate_iban, validate_vat, generate_pdf, create_approval, get_approval, list_approvals, cancel_approval,
+list_holidays, is_business_day, add_business_days, business_days_between, calculate_notice_period, get_usage
+
+## Plans (monthly)
+
+Free 0 EUR (100 calls), Starter 19 EUR (2,500), Pro 49 EUR (15,000), Business 129 EUR (60,000).

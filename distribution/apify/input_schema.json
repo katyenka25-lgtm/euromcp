@@ -1,0 +1,14 @@
+{
+  "title": "EuroMCP input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "apiKey": {
+      "title": "API key",
+      "type": "string",
+      "description": "Your EuroMCP API key. Get a free key on the website.",
+      "editor": "textfield"
+    }
+  },
+  "required": ["apiKey"]
+}

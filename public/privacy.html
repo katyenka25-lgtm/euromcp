@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datenschutz / Privacy · EuroMCP</title>
+<link rel="canonical" href="https://euromcp.com/privacy">
+<style>
+  :root { --navy:#1a2e5c; --muted:#5b6475; --todo:#fff4d6; --todob:#e0a800; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#1c2333; line-height:1.6; background:#f7f8fb; }
+  header { background:var(--navy); color:#fff; padding:14px 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header a { color:#fff; text-decoration:none; font-weight:600; }
+  .langbtns button { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.5); border-radius:6px; padding:4px 10px; margin-left:4px; cursor:pointer; font-size:.9rem; }
+  .langbtns button[aria-pressed="true"] { background:#fff; color:var(--navy); }
+  main { max-width:820px; margin:0 auto; padding:24px 16px 48px; background:#fff; }
+  h1 { font-size:1.7rem; margin:.2em 0 .4em; color:var(--navy); }
+  h2 { font-size:1.15rem; margin-top:1.6em; color:var(--navy); }
+  .todo { background:var(--todo); border-left:4px solid var(--todob); padding:1px 6px; border-radius:3px; font-weight:600; }
+  .notice { background:#eef3ff; border:1px solid #c9d6f5; padding:10px 14px; border-radius:8px; }
+  dl { display:grid; grid-template-columns:minmax(140px, 220px) 1fr; gap:6px 16px; }
+  dt { color:var(--muted); } dd { margin:0; }
+  [data-lang] { display:none; } [data-lang].active { display:block; }
+  footer { max-width:820px; margin:0 auto; padding:16px; color:var(--muted); font-size:.9rem; }
+  footer a { color:var(--navy); margin-right:12px; }
+  @media (max-width:560px) { dl { grid-template-columns:1fr; } dt { margin-top:6px; } }
+</style>
+</head>
+<body>
+<header>
+  <a href="/">← EuroMCP</a>
+  <div class="langbtns" role="group" aria-label="Language / Sprache / Nyelv">
+    <button type="button" data-set="de" aria-pressed="true">DE</button>
+    <button type="button" data-set="en" aria-pressed="false">EN</button>
+    <button type="button" data-set="hu" aria-pressed="false">HU</button>
+  </div>
+</header>
+<main>
+<section data-lang="de">
+  <h1>Datenschutzerklärung</h1>
+  <p class="notice">Diese Datenschutzerklärung gilt für die Website <a href="https://euromcp.com">https://euromcp.com</a> sowie für die REST-API und den MCP-Server „EuroMCP“. Stand: 24. Dezember 2026.</p>
+  <h2>1. Verantwortliche</h2>
+  <dl>
+    <dt>Betreiberin</dt><dd>REM Rein e.U., Inhaberin Katalin Varga</dd>
+    <dt>Anschrift</dt><dd>Langenharterstraße 21, Tür 17, 4300 St. Valentin, Österreich</dd>
+    <dt>E-Mail</dt><dd><a href="mailto:katyenka25@gmail.com">katyenka25@gmail.com</a></dd>
+    <dt>Telefon</dt><dd>+43 681 2072 17 71</dd>
+    <dt>Firmenbuch</dt><dd>FN 511566d, Firmenbuchgericht: Landesgericht St. Pölten</dd>
+    <dt>UID-Nummer</dt><dd>ATU69317946</dd>
+  </dl>
+  <p>Eine Datenschutzbeauftragte bzw. ein Datenschutzbeauftragter ist nicht bestellt, da keine gesetzliche Pflicht dazu besteht. Anfragen zum Datenschutz richten Sie bitte an die oben genannte E-Mail-Adresse.</p>
+  <h2>2. Anwendungsbereich und Rollen</h2>
+  <p>EuroMCP richtet sich an Unternehmer im Sinne des UGB (B2B). Für die Daten, die wir zur Bereitstellung des Dienstes selbst verarbeiten (Konten, API-Schlüssel, Abrechnung, Sicherheit), sind wir Verantwortliche.</p>
+  <p>Soweit Kundinnen und Kunden über die API oder den MCP-Server personenbezogene Daten Dritter an uns übermitteln (z. B. Namen und Adressen auf Rechnungen oder PDFs, Inhalte von Freigabeanfragen), verarbeiten wir diese Daten ausschließlich nach deren Weisung und in deren Auftrag (Auftragsverarbeitung, Art. 28 DSGVO). Die Kundin bzw. der Kunde bleibt dafür Verantwortliche bzw. Verantwortlicher.</p>
+  <h2>3. Welche Daten wir verarbeiten</h2>
+  <ul>
+    <li><strong>API-Schlüssel und Konto:</strong> E-Mail-Adresse (bei kostenlosem Schlüssel oder Kauf), Tarif, Status, gehashter API-Schlüssel (SHA-256; der Klartext wird nicht gespeichert), monatliche Nutzungszähler.</li>
+    <li><strong>Zahlungen:</strong> Abwicklung über Stripe. Wir speichern Stripe-Kunden- und Abonnement-IDs; Kartendaten werden direkt von Stripe verarbeitet. Rechnungs- und Zahlungsbelege werden entsprechend den steuer- und unternehmensrechtlichen Aufbewahrungspflichten aufbewahrt.</li>
+    <li><strong>Anfrageinhalte:</strong> Daten, die Sie an die API senden (z. B. Rechnungsdaten für E-Rechnungen, Inhalte für PDFs, zu prüfende UID/IBAN, Eingaben für Fristenberechnungen), werden nur zur Bearbeitung der jeweiligen Anfrage verarbeitet und danach nicht dauerhaft gespeichert. Ausnahme: Freigabeanfragen (Human-in-the-Loop), siehe Punkt 6.</li>
+    <li><strong>Freigabeanfragen (Human-in-the-Loop):</strong> Titel, Zusammenfassung, Details, Sprache, Status, Entscheidungsvermerk, Zeitstempel, optional die E-Mail-Adresse der freigebenden Person und eine Callback-URL. Wird eine Callback-URL angegeben, übermitteln wir das Ergebnis der Entscheidung an diese vom Kunden bestimmte Adresse.</li>
+    <li><strong>Technische Daten:</strong> Server-Logs des Hosting-Anbieters (z. B. IP-Adresse, Zeitpunkt, aufgerufene Adresse) sowie Rate-Limit-Zähler pro IP-Adresse und Tag für die Ausgabe kostenloser Schlüssel.</li>
+    <li><strong>Lokaler Speicher im Browser:</strong> Die Website speichert die gewählte Sprache und optional den Test-API-Schlüssel im localStorage. Es werden keine Tracking-Cookies eingesetzt.</li>
+  </ul>
+  <h2>4. Zwecke und Rechtsgrundlagen</h2>
+  <ul>
+    <li>Bereitstellung des Dienstes, Verwaltung von API-Schlüsseln und Abrechnung: Vertragserfüllung bzw. vorvertragliche Maßnahmen (Art. 6 Abs. 1 lit. b DSGVO).</li>
+    <li>Sicherheit, Missbrauchsschutz und Begrenzung kostenloser Schlüssel: berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO).</li>
+    <li>Aufbewahrung von Rechnungs- und Buchhaltungsunterlagen: rechtliche Verpflichtung (Art. 6 Abs. 1 lit. c DSGVO i. V. m. § 132 BAO und § 212 UGB).</li>
+    <li>Verarbeitung von Kundeninhalten: im Auftrag der Kundin bzw. des Kunden (Art. 28 DSGVO).</li>
+  </ul>
+  <h2>5. Empfänger und Auftragsverarbeiter</h2>
+  <ul>
+    <li><strong>Netlify, Inc.</strong> (USA) – Hosting, Serverless Functions und Datenbank (Netlify Database / Postgres).</li>
+    <li><strong>Resend (Plus Five Five, Inc.)</strong> – Versand transaktionaler E-Mails (z. B. API-Schlüssel, Freigabeanfragen) von <a href="mailto:noreply@euromcp.com">noreply@euromcp.com</a>; Versandregion EU (eu-west-1, Irland).</li>
+    <li><strong>Stripe Payments Europe, Limited</strong> (Irland) – Zahlungsabwicklung und Abonnements; Stripe verarbeitet Zahlungsdaten teilweise auch als eigener Verantwortlicher.</li>
+    <li><strong>World4You Internet Services GmbH</strong> (Linz, Österreich) – Domain-Registrar und DNS für euromcp.com.</li>
+    <li><strong>Europäische Kommission (VIES)</strong> – amtlicher EU-Dienst zur Online-Prüfung von EU-USt-IdNrn.; die zu prüfende USt-IdNr. wird nur übermittelt, wenn eine Online-Prüfung angefragt wird.</li>
+  </ul>
+  <p>Darüber hinaus geben wir Daten nur weiter, wenn wir gesetzlich dazu verpflichtet sind oder Sie eingewilligt haben.</p>
+  <h2>6. Speicherdauer</h2>
+  <ul>
+    <li><strong>Anfrageinhalte</strong> (E-Rechnungen, PDFs, UID-/IBAN-Prüfungen, Fristenberechnungen): keine dauerhafte Speicherung über die Bearbeitung der Anfrage hinaus.</li>
+    <li><strong>Konto- und API-Schlüsseldaten:</strong> bis zur Löschung des Kontos bzw. solange gesetzliche Aufbewahrungspflichten bestehen. Rechnungs- und Buchhaltungsunterlagen: 7 Jahre (§ 132 BAO).</li>
+    <li><strong>Nutzungszähler:</strong> monatsweise, zur Abrechnung und Kontingentkontrolle.</li>
+    <li><strong>Freigabeanfragen (Human-in-the-Loop):</strong> Sie sind während ihrer Gültigkeitsdauer (standardmäßig 24 Stunden, höchstens 30 Tage) zur Entscheidung verfügbar und bleiben danach als Nachweis der Entscheidung (Audit) gespeichert, bis sie auf Verlangen gelöscht werden.</li>
+    <li><strong>Rate-Limit-Zähler und Server-Logs:</strong> nur so lange, wie es für Sicherheit und Missbrauchsschutz erforderlich ist bzw. nach den Aufbewahrungsfristen des Hosting-Anbieters.</li>
+  </ul>
+  <h2>7. Datenübermittlung in Drittländer</h2>
+  <p>Netlify, Inc. und Resend (Plus Five Five, Inc.) haben ihren Sitz in den USA. Übermittlungen in die USA erfolgen auf Grundlage eines Angemessenheitsbeschlusses (EU-US Data Privacy Framework), soweit der jeweilige Anbieter zertifiziert ist, oder auf Grundlage der Standardvertragsklauseln der Europäischen Kommission (Art. 46 Abs. 2 lit. c DSGVO) sowie ergänzender Schutzmaßnahmen. Stripe Payments Europe, Limited und World4You Internet Services GmbH haben ihren Sitz im EWR.</p>
+  <h2>8. Ihre Rechte</h2>
+  <p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen. Zur Ausübung genügt eine E-Mail an <a href="mailto:katyenka25@gmail.com">katyenka25@gmail.com</a>. Sie haben außerdem das Recht auf Beschwerde bei der Österreichischen Datenschutzbehörde, Barichgasse 40–42, 1030 Wien (<a href="https://www.dsb.gv.at" rel="noopener">www.dsb.gv.at</a>). Betrifft eine Anfrage Daten, die wir im Auftrag einer Kundin bzw. eines Kunden verarbeiten, leiten wir sie an diese weiter.</p>
+</section>
+<section data-lang="en">
+  <h1>Privacy policy</h1>
+  <p class="notice">This privacy policy applies to the website <a href="https://euromcp.com">https://euromcp.com</a> and to the “EuroMCP” REST API and MCP server. Last updated: 24 December 2026.</p>
+  <h2>1. Controller</h2>
+  <dl>
+    <dt>Operator</dt><dd>REM Rein e.U., owner Katalin Varga</dd>
+    <dt>Address</dt><dd>Langenharterstraße 21, Tür 17, 4300 St. Valentin, Austria</dd>
+    <dt>Email</dt><dd><a href="mailto:katyenka25@gmail.com">katyenka25@gmail.com</a></dd>
+    <dt>Phone</dt><dd>+43 681 2072 17 71</dd>
+    <dt>Company register</dt><dd>FN 511566d, registry court: Landesgericht St. Pölten</dd>
+    <dt>VAT ID</dt><dd>ATU69317946</dd>
+  </dl>
+  <p>No data protection officer has been appointed, as there is no legal obligation to do so. Please send privacy enquiries to the email address above.</p>
+  <h2>2. Scope and roles</h2>
+  <p>EuroMCP is intended for businesses (B2B). For data we process ourselves to provide the service (accounts, API keys, billing, security), we are the controller.</p>
+  <p>Where customers transmit personal data of third parties to us via the API or MCP server (e.g. names and addresses on invoices or PDFs, content of approval requests), we process that data only on their instructions and on their behalf (processing under Art. 28 GDPR). The customer remains the controller of that data.</p>
+  <h2>3. Data we process</h2>
+  <ul>
+    <li><strong>API keys and account:</strong> email address (free key or purchase), plan, status, hashed API key (SHA-256; the plaintext is not stored), monthly usage counters.</li>
+    <li><strong>Payments:</strong> processed by Stripe. We store Stripe customer and subscription IDs; card data is processed directly by Stripe. Invoices and payment records are kept in line with statutory tax and commercial retention duties.</li>
+    <li><strong>Request content:</strong> data you send to the API (e.g. invoice data for e-invoices, PDF content, VAT IDs/IBANs to validate, inputs for deadline calculations) is processed only to fulfil the request and is not stored permanently afterwards. Exception: human-in-the-loop approval requests, see section 6.</li>
+    <li><strong>Approval requests (human-in-the-loop):</strong> title, summary, details, language, status, decision note, timestamps, optionally the approver’s email address and a callback URL. If a callback URL is provided, we send the decision result to that address chosen by the customer.</li>
+    <li><strong>Technical data:</strong> hosting provider server logs (e.g. IP address, time, requested URL) and per-IP daily rate-limit counters for issuing free keys.</li>
+    <li><strong>Browser storage:</strong> the website stores the chosen language and optionally the test API key in localStorage. No tracking cookies are used.</li>
+  </ul>
+  <h2>4. Purposes and legal bases</h2>
+  <ul>
+    <li>Providing the service, managing API keys and billing: performance of a contract or pre-contractual steps (Art. 6(1)(b) GDPR).</li>
+    <li>Security, abuse prevention and limiting free keys: legitimate interests (Art. 6(1)(f) GDPR).</li>
+    <li>Retaining invoices and accounting records: legal obligation (Art. 6(1)(c) GDPR in conjunction with § 132 BAO and § 212 UGB).</li>
+    <li>Processing customer content: on behalf of the customer (Art. 28 GDPR).</li>
+  </ul>
+  <h2>5. Recipients and processors</h2>
+  <ul>
+    <li><strong>Netlify, Inc.</strong> (USA) – hosting, serverless functions and database (Netlify Database / Postgres).</li>
+    <li><strong>Resend (Plus Five Five, Inc.)</strong> – delivery of transactional emails (e.g. API keys, approval requests) from <a href="mailto:noreply@euromcp.com">noreply@euromcp.com</a>; sending region EU (eu-west-1, Ireland).</li>
+    <li><strong>Stripe Payments Europe, Limited</strong> (Ireland) – payments and subscriptions; Stripe also processes payment data partly as an independent controller.</li>
+    <li><strong>World4You Internet Services GmbH</strong> (Linz, Austria) – domain registrar and DNS for euromcp.com.</li>
+    <li><strong>European Commission (VIES)</strong> – official EU service for online validation of EU VAT IDs; the VAT ID to be checked is transmitted only when online validation is requested.</li>
+  </ul>
+  <p>Otherwise we disclose data only where legally required or with your consent.</p>
+  <h2>6. Retention</h2>
+  <ul>
+    <li><strong>Request content</strong> (e-invoices, PDFs, VAT ID/IBAN checks, deadline calculations): not stored permanently beyond processing the request.</li>
+    <li><strong>Account and API key data:</strong> until the account is deleted or as long as statutory retention duties apply. Invoices and accounting records: 7 years (§ 132 BAO).</li>
+    <li><strong>Usage counters:</strong> per month, for billing and quota control.</li>
+    <li><strong>Approval requests (human-in-the-loop):</strong> available for decision during their validity period (24 hours by default, up to 30 days) and kept afterwards as a record of the decision (audit trail) until deletion is requested.</li>
+    <li><strong>Rate-limit counters and server logs:</strong> only as long as needed for security and abuse prevention, or according to the hosting provider’s retention periods.</li>
+  </ul>
+  <h2>7. International transfers</h2>
+  <p>Netlify, Inc. and Resend (Plus Five Five, Inc.) are based in the USA. Transfers to the USA rely on an adequacy decision (EU-US Data Privacy Framework) where the provider is certified, or on the European Commission’s Standard Contractual Clauses (Art. 46(2)(c) GDPR) together with supplementary safeguards. Stripe Payments Europe, Limited and World4You Internet Services GmbH are established in the EEA.</p>
+  <h2>8. Your rights</h2>
+  <p>You have the rights of access, rectification, erasure, restriction, portability and objection to processing based on legitimate interests. To exercise them, email <a href="mailto:katyenka25@gmail.com">katyenka25@gmail.com</a>. You also have the right to lodge a complaint with the Austrian Data Protection Authority, Barichgasse 40–42, 1030 Vienna (<a href="https://www.dsb.gv.at" rel="noopener">www.dsb.gv.at</a>). If a request concerns data we process on behalf of a customer, we forward it to that customer.</p>
+</section>
+<section data-lang="hu">
+  <h1>Adatvédelmi tájékoztató</h1>
+  <p class="notice">Ez az adatvédelmi tájékoztató a <a href="https://euromcp.com">https://euromcp.com</a> weboldalra, valamint az „EuroMCP” REST API-ra és MCP-szerverre vonatkozik. Utolsó frissítés: 2026. december 24.</p>
+  <h2>1. Adatkezelő</h2>
+  <dl>
+    <dt>Üzemeltető</dt><dd>REM Rein e.U., tulajdonos: Varga Katalin</dd>
+    <dt>Cím</dt><dd>Langenharterstraße 21, Tür 17, 4300 St. Valentin, Ausztria</dd>
+    <dt>E-mail</dt><dd><a href="mailto:katyenka25@gmail.com">katyenka25@gmail.com</a></dd>
+    <dt>Telefon</dt><dd>+43 681 2072 17 71</dd>
+    <dt>Cégjegyzék</dt><dd>FN 511566d, cégbíróság: Landesgericht St. Pölten</dd>
+    <dt>Adószám (UID)</dt><dd>ATU69317946</dd>
+  </dl>
+  <p>Adatvédelmi tisztviselőt nem jelöltünk ki, mivel erre nincs jogszabályi kötelezettség. Adatvédelmi kérdésekkel kérjük, forduljon a fenti e-mail-címhez.</p>
+  <h2>2. Hatály és szerepek</h2>
+  <p>Az EuroMCP vállalkozásoknak szól (B2B). Azon adatok tekintetében, amelyeket a szolgáltatás nyújtásához magunk kezelünk (fiókok, API-kulcsok, számlázás, biztonság), mi vagyunk az adatkezelők.</p>
+  <p>Amennyiben az ügyfelek az API-n vagy az MCP-szerveren keresztül harmadik személyek személyes adatait továbbítják nekünk (pl. nevek és címek számlákon vagy PDF-eken, jóváhagyási kérések tartalma), ezeket az adatokat kizárólag az ügyfél utasításai szerint és megbízásából kezeljük (adatfeldolgozás, GDPR 28. cikk). Ezen adatok adatkezelője továbbra is az ügyfél marad.</p>
+  <h2>3. Kezelt adatok</h2>
+  <ul>
+    <li><strong>API-kulcs és fiók:</strong> e-mail-cím (ingyenes kulcs vagy vásárlás esetén), csomag, állapot, hashelt API-kulcs (SHA-256; a nyílt kulcsot nem tároljuk), havi használati számlálók.</li>
+    <li><strong>Fizetés:</strong> a Stripe végzi. A Stripe ügyfél- és előfizetés-azonosítókat tároljuk; a kártyaadatokat közvetlenül a Stripe kezeli. A számlákat és fizetési bizonylatokat az adó- és számviteli megőrzési kötelezettségeknek megfelelően őrizzük.</li>
+    <li><strong>Kérések tartalma:</strong> az API-nak küldött adatokat (pl. számlaadatok e-számlákhoz, PDF-tartalom, ellenőrizendő adószám/IBAN, határidő-számítási bemenetek) csak a kérés teljesítéséhez dolgozzuk fel, utána tartósan nem tároljuk. Kivétel: az emberi jóváhagyási kérések, lásd a 6. pontot.</li>
+    <li><strong>Jóváhagyási kérések (human-in-the-loop):</strong> cím, összefoglaló, részletek, nyelv, állapot, döntési megjegyzés, időbélyegek, opcionálisan a jóváhagyó e-mail-címe és egy callback URL. Ha callback URL van megadva, a döntés eredményét az ügyfél által megadott címre továbbítjuk.</li>
+    <li><strong>Technikai adatok:</strong> a tárhelyszolgáltató szervernaplói (pl. IP-cím, időpont, lekért cím), valamint IP-címenkénti napi korlátszámlálók az ingyenes kulcsok kiadásához.</li>
+    <li><strong>Böngészős tárolás:</strong> a weboldal a választott nyelvet és opcionálisan a teszt API-kulcsot a localStorage-ban tárolja. Követő sütiket nem használunk.</li>
+  </ul>
+  <h2>4. Célok és jogalapok</h2>
+  <ul>
+    <li>A szolgáltatás nyújtása, az API-kulcsok kezelése és a számlázás: szerződés teljesítése, illetve szerződéskötést megelőző lépések (GDPR 6. cikk (1) b)).</li>
+    <li>Biztonság, visszaélések megelőzése és az ingyenes kulcsok korlátozása: jogos érdek (6. cikk (1) f)).</li>
+    <li>Számlák és számviteli bizonylatok megőrzése: jogi kötelezettség (6. cikk (1) c), összefüggésben a BAO 132. §-ával és az UGB 212. §-ával).</li>
+    <li>Ügyféltartalom kezelése: az ügyfél megbízásából (GDPR 28. cikk).</li>
+  </ul>
+  <h2>5. Címzettek és adatfeldolgozók</h2>
+  <ul>
+    <li><strong>Netlify, Inc.</strong> (USA) – tárhely, szerver nélküli funkciók és adatbázis (Netlify Database / Postgres).</li>
+    <li><strong>Resend (Plus Five Five, Inc.)</strong> – tranzakciós e-mailek (pl. API-kulcsok, jóváhagyási kérések) küldése a <a href="mailto:noreply@euromcp.com">noreply@euromcp.com</a> címről; küldési régió: EU (eu-west-1, Írország).</li>
+    <li><strong>Stripe Payments Europe, Limited</strong> (Írország) – fizetéskezelés és előfizetések; a Stripe a fizetési adatokat részben önálló adatkezelőként is kezeli.</li>
+    <li><strong>World4You Internet Services GmbH</strong> (Linz, Ausztria) – az euromcp.com domain regisztrátora és DNS-szolgáltatója.</li>
+    <li><strong>Európai Bizottság (VIES)</strong> – hivatalos uniós szolgáltatás az EU-s adószámok online ellenőrzésére; az ellenőrizendő adószámot csak akkor továbbítjuk, ha online ellenőrzést kérnek.</li>
+  </ul>
+  <p>Egyébként adatokat csak jogszabályi kötelezettség vagy az Ön hozzájárulása esetén továbbítunk.</p>
+  <h2>6. Megőrzés</h2>
+  <ul>
+    <li><strong>Kérések tartalma</strong> (e-számlák, PDF-ek, adószám-/IBAN-ellenőrzések, határidő-számítások): a kérés feldolgozásán túl tartósan nem tároljuk.</li>
+    <li><strong>Fiók- és API-kulcsadatok:</strong> a fiók törléséig, illetve a törvényi megőrzési kötelezettség idejéig. Számlák és számviteli bizonylatok: 7 év (BAO 132. §).</li>
+    <li><strong>Használati számlálók:</strong> havi bontásban, a számlázáshoz és a keretek ellenőrzéséhez.</li>
+    <li><strong>Jóváhagyási kérések (human-in-the-loop):</strong> érvényességi idejük alatt (alapértelmezés szerint 24 óra, legfeljebb 30 nap) döntésre elérhetők, ezt követően a döntés igazolásaként (audit) megmaradnak, amíg törlésüket nem kérik.</li>
+    <li><strong>Korlátszámlálók és szervernaplók:</strong> csak addig, amíg a biztonsághoz és a visszaélések megelőzéséhez szükséges, illetve a tárhelyszolgáltató megőrzési ideje szerint.</li>
+  </ul>
+  <h2>7. Adattovábbítás harmadik országokba</h2>
+  <p>A Netlify, Inc. és a Resend (Plus Five Five, Inc.) székhelye az USA-ban van. Az USA-ba történő továbbítás megfelelőségi határozaton (EU–USA adatvédelmi keretrendszer) alapul, amennyiben az adott szolgáltató tanúsított, vagy az Európai Bizottság általános szerződési feltételein (GDPR 46. cikk (2) c)) és kiegészítő biztosítékokon. A Stripe Payments Europe, Limited és a World4You Internet Services GmbH székhelye az EGT-ben van.</p>
+  <h2>8. Az Ön jogai</h2>
+  <p>Önt megilleti a hozzáférés, helyesbítés, törlés, korlátozás, adathordozhatóság joga, valamint a jogos érdeken alapuló adatkezelés elleni tiltakozás joga. Ezek gyakorlásához elegendő egy e-mail a <a href="mailto:katyenka25@gmail.com">katyenka25@gmail.com</a> címre. Önnek joga van panaszt tenni az osztrák adatvédelmi hatóságnál is (Österreichische Datenschutzbehörde, Barichgasse 40–42, 1030 Wien, <a href="https://www.dsb.gv.at" rel="noopener">www.dsb.gv.at</a>). Ha a kérelem olyan adatokat érint, amelyeket egy ügyfél megbízásából kezelünk, azt továbbítjuk az ügyfélnek.</p>
+</section>
+</main>
+<footer>
+  <a href="/impressum">Impressum</a><a href="/privacy">Datenschutz / Privacy / Adatvédelem</a><a href="/terms">AGB / Terms / Feltételek</a><a href="/">Home</a>
+</footer>
+<script>
+(function () {
+  var langs = ["de", "en", "hu"];
+  function pick() {
+    var q = new URLSearchParams(location.search).get("lang");
+    if (langs.indexOf(q) >= 0) return q;
+    try { var s = localStorage.getItem("euai_legal_lang"); if (langs.indexOf(s) >= 0) return s; } catch (e) {}
+    var nav = (navigator.languages || [navigator.language || "de"]).map(function (x) { return String(x).slice(0, 2).toLowerCase(); });
+    for (var i = 0; i < nav.length; i++) if (langs.indexOf(nav[i]) >= 0) return nav[i];
+    return "de";
+  }
+  function show(l) {
+    document.querySelectorAll("[data-lang]").forEach(function (el) { el.classList.toggle("active", el.getAttribute("data-lang") === l); });
+    document.querySelectorAll(".langbtns button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.set === l)); });
+    document.documentElement.lang = l;
+    try { localStorage.setItem("euai_legal_lang", l); } catch (e) {}
+  }
+  document.querySelectorAll(".langbtns button").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.set); }); });
+  show(pick());
+})();
+<\/script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Smithery listing for EuroMCP (remote MCP server over Streamable HTTP).
+# Prepared locally – do NOT publish until https://euromcp.com is live.
+# Canonical domain: https://euromcp.com.
+startCommand:
+  type: http
+  configSchema:
+    type: object
+    required: [apiKey]
+    properties:
+      apiKey:
+        type: string
+        title: API key
+        description: "EuroMCP API key (Bearer). Get a free key at https://euromcp.com"
+  exampleConfig:
+    apiKey: euai_live_xxxxxxxx

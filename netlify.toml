@@ -1,0 +1,458 @@
+# EU AI Eszköztár – Netlify config (deploy-ready for Phase 2; NOT deployed in Phase 1)
+[build]
+  command = "npm run typecheck"
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  # Fonts are read from disk at runtime -> must be bundled with the functions
+  included_files = ["assets/fonts/*.ttf"]
+
+[dev]
+  port = 8888
+
+# Public approval page (pretty URL -> function)
+[[redirects]]
+  from = "/approve/*"
+  to = "/.netlify/functions/approve/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/impressum"
+  to = "/impressum.html"
+  status = 200
+
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy.html"
+  status = 200
+
+[[redirects]]
+  from = "/terms"
+  to = "/terms.html"
+  status = 200
+
+# Canonical domain: redirect aliases and alternate domains to https://euromcp.com (path preserved; query string passed through)
+
+[[redirects]]
+  from = "https://www.euromcp.com/*"
+  to = "https://euromcp.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://euromcp.dev/*"
+  to = "https://euromcp.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.dev/*"
+  to = "https://euromcp.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://euromcp.eu/*"
+  to = "https://euromcp.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.eu/*"
+  to = "https://euromcp.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.com/*"
+  to = "https://euromcp.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://euromcp.dev/*"
+  to = "https://euromcp.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.dev/*"
+  to = "https://euromcp.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://euromcp.eu/*"
+  to = "https://euromcp.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.eu/*"
+  to = "https://euromcp.com/:splat"
+  status = 301
+  force = true
+
+# Explicit alias redirects for pretty-URL paths (these shadow splat rules)
+
+[[redirects]]
+  from = "https://www.euromcp.com/impressum"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.com/impressum"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.com/privacy"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.com/privacy"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.com/terms"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.com/terms"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.com/impressum/"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.com/impressum/"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.com/privacy/"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.com/privacy/"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.com/terms/"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.com/terms/"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://euromcp.dev/impressum"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://euromcp.dev/impressum"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://euromcp.dev/privacy"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://euromcp.dev/privacy"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://euromcp.dev/terms"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://euromcp.dev/terms"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://euromcp.dev/impressum/"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://euromcp.dev/impressum/"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://euromcp.dev/privacy/"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://euromcp.dev/privacy/"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://euromcp.dev/terms/"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://euromcp.dev/terms/"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.dev/impressum"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.dev/impressum"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.dev/privacy"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.dev/privacy"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.dev/terms"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.dev/terms"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.dev/impressum/"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.dev/impressum/"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.dev/privacy/"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.dev/privacy/"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.dev/terms/"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.dev/terms/"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://euromcp.eu/impressum"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://euromcp.eu/impressum"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://euromcp.eu/privacy"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://euromcp.eu/privacy"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://euromcp.eu/terms"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://euromcp.eu/terms"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://euromcp.eu/impressum/"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://euromcp.eu/impressum/"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://euromcp.eu/privacy/"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://euromcp.eu/privacy/"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://euromcp.eu/terms/"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://euromcp.eu/terms/"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.eu/impressum"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.eu/impressum"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.eu/privacy"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.eu/privacy"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.eu/terms"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.eu/terms"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.eu/impressum/"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.eu/impressum/"
+  to = "https://euromcp.com/impressum"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.eu/privacy/"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.eu/privacy/"
+  to = "https://euromcp.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.euromcp.eu/terms/"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.euromcp.eu/terms/"
+  to = "https://euromcp.com/terms"
+  status = 301
+  force = true

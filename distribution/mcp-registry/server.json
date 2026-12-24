@@ -1,0 +1,26 @@
+{
+    "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name": "com.euromcp/euromcp",
+    "title": "EuroMCP",
+    "description": "EU/DACH tools for AI agents: e-invoices, VAT & IBAN checks, PDFs, approvals and deadlines.",
+    "version": "1.0.0",
+    "websiteUrl": "https://euromcp.com",
+    "remotes": [
+        {
+            "type": "streamable-http",
+            "url": "https://euromcp.com/mcp",
+            "headers": [
+                {
+                    "name": "Authorization",
+                    "description": "Bearer <API_KEY>. Free key: POST https://euromcp.com/api/v1/keys/free",
+                    "isRequired": true,
+                    "isSecret": true
+                }
+            ]
+        }
+    ],
+    "repository": {
+        "url": "https://github.com/katyenka25-lgtm/euromcp",
+        "source": "github"
+    }
+}

@@ -1,0 +1,80 @@
+# EuroMCP
+
+Unified B2B / developer REST API + MCP server for AI agents, operated by REM Rein e.U. (Austria).
+- Website: https://euromcp.com
+- MCP endpoint (Streamable HTTP): https://euromcp.com/mcp
+- OpenAPI 3.1 spec: https://euromcp.com/openapi.json (also served at https://euromcp.com/api/v1/openapi.json)
+- Source code: https://github.com/katyenka25-lgtm/euromcp
+- Official MCP Registry: `com.euromcp/euromcp`
+
+License: [MIT](LICENSE).
+
+## Modules and operations (15 REST endpoints = 15 MCP tools)
+
+| # | Module | REST (`/api/v1` + …) | MCP tool |
+| --- | --- | --- | --- |
+| 1 | EU/DACH e-invoices (ZUGFeRD 2.x / Factur-X PDF + XML, Austrian ebInterface 6.1, parser incl. UBL) | `POST /einvoice/generate`, `POST /einvoice/parse` | `generate_einvoice`, `parse_einvoice` |
+| 2 | EU VAT (VIES/UID) & IBAN validation | `POST /vat-iban/validate-vat`, `POST /vat-iban/validate-iban` | `validate_vat`, `validate_iban` |
+| 3 | Template PDFs: quotes, certificates, documents | `POST /pdf/generate` | `generate_pdf` |
+| 4 | Human-in-the-Loop approvals (1-click approval page `/approve/<token>`) | `POST /approvals/create`, `/approvals/get`, `/approvals/list`, `/approvals/cancel` | `create_approval`, `get_approval`, `list_approvals`, `cancel_approval` |
+| 5 | Business days, holidays & notice periods (AT/DE/EU) | `POST /deadlines/holidays`, `/deadlines/is-business-day`, `/deadlines/add-business-days`, `/deadlines/business-days-between`, `/deadlines/notice-period` | `list_holidays`, `is_business_day`, `add_business_days`, `business_days_between`, `calculate_notice_period` |
+| – | Account | `GET /account/usage` | `get_usage` |
+
+Public: `GET /api/v1/health` (includes `storage`: `postgres` | `netlify-blobs` | `memory`), `GET /api/v1/openapi.json` (OpenAPI 3.1), `/llms.txt`.
+Self-service: `POST /api/v1/keys/free`, `POST /api/v1/billing/checkout`, `POST /api/v1/billing/portal`, `GET /api/v1/billing/status`, `POST /api/v1/billing/stripe-webhook`.
+MCP: `POST /mcp` (Streamable HTTP, stateless).
+Legal pages: `/impressum`, `/privacy`, `/terms` (DE / EN / HU).
+
+## Languages
+
+All 24 official EU languages for PDFs, e-invoices, notice-period explanations, approval pages and the portal:
+`bg, cs, da, de, el, en, es, et, fi, fr, ga, hr, hu, it, lt, lv, mt, nl, pl, pt, ro, sk, sl, sv`.
+Fonts: embedded DejaVu Sans/Serif (Latin, Greek, Cyrillic).
+
+Notice-period results use statutory defaults and are **not legal advice**. Generated e-invoice PDFs are Factur-X compatible.
+
+## Quick start
+
+```bash
+npm install
+npm run dev        # http://localhost:8787 ; seeds keys euai_test_free/starter/pro/business
+npm test           # vitest
+npm run typecheck  # tsc --noEmit
+```
+
+```bash
+curl -X POST http://localhost:8787/api/v1/vat-iban/validate-iban \
+  -H "Authorization: Bearer euai_test_pro" -H "Content-Type: application/json" \
+  -d '{"iban":"AT61 1904 3002 3457 3201"}'
+
+curl -X POST https://euromcp.com/mcp \
+  -H "Authorization: Bearer <API_KEY>" -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+Authentication: `Authorization: Bearer <API_KEY>` (MCP also accepts `?api_key=`).
+Plans: Free €0 / 100 calls, Starter €19 / 2,500, Pro €49 / 15,000, Business €129 / 60,000 per month. Every REST module call and MCP `tools/call` costs 1 call.
+
+## Storage
+
+Backend selection (`src/core/runtime.ts`):
+1. **Postgres** (Netlify Database) when `NETLIFY_DB_URL`, `NETLIFY_DATABASE_URL` or `DATABASE_URL` is set. Atomic monthly usage counters, single-use approval decisions, Stripe webhook idempotency (`stripe_events`). On first start, existing Netlify Blobs data (keys, usage, approvals, processed webhook events) is imported once without overwriting.
+2. **Netlify Blobs** on Netlify without a database.
+3. **In-memory** locally and in tests.
+
+Migrations live in `netlify/database/migrations/` and are applied automatically by Netlify on deploy.
+`EUAI_STORE=memory` or `EUAI_STORE=blobs` disables Postgres.
+
+## Architecture
+
+- `src/core/operations.ts` – single operation registry (Zod schemas + handlers) used by REST, OpenAPI and MCP.
+- `src/auth/` – API keys (SHA-256 hashed), plans, `KeyStore` implementations (memory, Blobs, Postgres).
+- `src/modules/approvals/` – approvals and `ApprovalStore` implementations.
+- `src/billing/` – Stripe test-mode checkout/portal/webhook, key emails via Resend.
+- `netlify/functions/` – `api.mts` (`/api/v1/*`), `mcp.mts` (`/mcp`), `approve.mts` (`/approve/*`).
+- `distribution/` – ready-to-publish listing files (MCP Registry, Smithery, Glama, RapidAPI, Apify) and `LAUNCH_CHECKLIST.md`.
+
+## Notice-period rules
+
+`at_angg_employer`, `at_angg_employee`, `at_abgb`, `at_b2b_end_of_month`, `at_b2b_end_of_quarter`, `de_bgb_622_employer`, `de_bgb_622_employee`, `de_end_of_month`, `de_15th_or_end_of_month`, `payment_deadline`, `custom`. Informational only; collective agreements may differ.

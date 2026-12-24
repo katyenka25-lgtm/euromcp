@@ -1,0 +1,8 @@
+#!/bin/bash
+cd /workspace/eu-ai-toolkit
+mkdir -p tests/output
+curl -s -X POST 'localhost:8799/api/v1/pdf/generate?format=pdf' -H 'Authorization: Bearer euai_test_pro' -H 'content-type: application/json' -d '{"template":"quote","language":"hu","data":{"number":"2026-001","date":"2026-12-23","validUntil":"2027-01-23","issuer":{"name":"REM Rein e.U.","addressLines":["Fő utca 1.","1011 Budapest"],"vatId":"HU12345678","iban":"HU42 1177 3016 1111 1018 0000 0000"},"client":{"name":"Müller & Söhne Größe GmbH","addressLines":["Königsallee 5","40212 Düsseldorf"]},"items":[{"description":"Irodai takarítás – havi átalánydíj őrzéssel, tűrhető árú","quantity":2,"unit":"hó","unitPrice":450.5},{"description":"Ablaktisztítás","quantity":10,"unit":"db","unitPrice":12,"discountPercent":10}],"vatRate":20}}' -o tests/output/quote-hu.pdf
+pdfinfo tests/output/quote-hu.pdf; pdftotext -layout tests/output/quote-hu.pdf - ; pdffonts tests/output/quote-hu.pdf
+curl -s -X POST localhost:8799/mcp -H 'Authorization: Bearer euai_test_pro' -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | head -c 600; echo
+curl -s -X POST localhost:8799/mcp -H 'Authorization: Bearer euai_test_pro' -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_holidays","arguments":{"country":"AT","year":2026,"region":"Wien"}}}'; echo
+curl -s -X POST localhost:8799/api/v1/vat-iban/validate-vat -H 'Authorization: Bearer euai_test_pro' -H 'content-type: application/json' -d '{"vatNumber":"ATU13585627","checkVies":true}'

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EuroMCP – EU business tools API & MCP for AI agents</title>
+  <link rel="canonical" href="https://euromcp.com/">
+  <meta property="og:url" content="https://euromcp.com/">
+  <meta name="description" content="Unified REST API and MCP server for AI agents: EU/DACH e-invoices (ZUGFeRD / Factur-X, ebInterface), EU VAT/IBAN validation, PDF generation, Human-in-the-Loop approvals, business days and notice periods in all 24 official EU languages.">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap nav">
+      <a class="brand" href="#"><span class="logo">EM</span> EuroMCP</a>
+      <nav class="links">
+        <a href="#features" data-i18n="nav_features">Modules</a>
+        <a href="#try" data-i18n="nav_try">Try it live</a>
+        <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
+        <a href="#docs" data-i18n="nav_docs">Developers</a>
+      </nav>
+      <div class="langs" id="langs"><label class="sr-only" for="langSelect">Language</label><select id="langSelect" aria-label="Language"></select></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <span class="badge" data-i18n="hero_badge">REST API + MCP server · 24 languages</span>
+        <h1 data-i18n="hero_title">EU business tools for AI agents</h1>
+        <p class="lead" data-i18n="hero_sub"></p>
+        <div class="cta">
+          <a class="btn primary" href="#key" data-i18n="hero_cta">Get a free test API key</a>
+          <a class="btn ghost" href="#pricing" data-i18n="hero_cta2">See pricing</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="wrap section">
+      <h2 data-i18n="f_title">Five modules, one platform</h2>
+      <div class="grid4">
+        <article class="card"><h3 data-i18n="f1_t"></h3><p data-i18n="f1_d"></p></article>
+        <article class="card"><h3 data-i18n="f2_t"></h3><p data-i18n="f2_d"></p></article>
+        <article class="card"><h3 data-i18n="f3_t"></h3><p data-i18n="f3_d"></p></article>
+        <article class="card"><h3 data-i18n="f4_t"></h3><p data-i18n="f4_d"></p></article>
+        <article class="card"><h3 data-i18n="f5_t"></h3><p data-i18n="f5_d"></p></article>
+      </div>
+    </section>
+
+    <section id="key" class="wrap section">
+      <div class="panel">
+        <h2 data-i18n="key_title"></h2>
+        <p data-i18n="key_sub"></p>
+        <form id="keyForm" class="row">
+          <input id="keyEmail" type="email" required autocomplete="email" placeholder="you@company.eu" aria-label="email">
+          <button class="btn primary" type="submit" data-i18n="key_btn">Create free key</button>
+        </form>
+        <div id="keyOut" class="keyout" hidden>
+          <p data-i18n="key_created"></p>
+          <div class="row"><code id="keyValue"></code><button class="btn small" id="keyCopy" type="button" data-i18n="key_copy">Copy</button></div>
+          <p class="small" data-i18n="key_use"></p>
+        </div>
+        <p id="keyErr" class="error" hidden></p>
+      </div>
+    </section>
+
+    <section id="try" class="wrap section">
+      <h2 data-i18n="try_title">Try it live</h2>
+      <p data-i18n="try_sub"></p>
+      <div class="panel">
+        <div class="formgrid">
+          <label><span data-i18n="try_key">API key</span><input id="tryKey" type="text" autocomplete="off" spellcheck="false" placeholder="euai_test_…"></label>
+          <label><span data-i18n="try_tool">Tool</span>
+            <select id="tryTool">
+              <option value="iban" data-i18n="try_iban">Validate IBAN</option>
+              <option value="vat" data-i18n="try_vat">Validate VAT (format)</option>
+              <option value="notice" data-i18n="try_notice">Notice period (AT AngG employer)</option>
+              <option value="pdf" data-i18n="try_pdf">Generate sample quote PDF</option>
+              <option value="zugferd" data-i18n="try_zugferd">Generate ZUGFeRD / Factur-X PDF</option>
+              <option value="ebi" data-i18n="try_ebi">Generate ebInterface 6.1 XML (Austria)</option>
+              <option value="parse" data-i18n="try_parse">Parse last generated e-invoice</option>
+              <option value="approval" data-i18n="try_approval">Create approval request (1-click link)</option>
+              <option value="approvalGet" data-i18n="try_approval_get">Check approval status</option>
+            </select>
+          </label>
+          <label><span data-i18n="try_lang">Output language</span>
+            <select id="tryLang"></select>
+          </label>
+        </div>
+        <label class="block"><span>JSON</span><textarea id="tryBody" rows="7" spellcheck="false"></textarea></label>
+        <div class="row">
+          <button class="btn primary" id="tryRun" type="button" data-i18n="try_run">Run</button>
+          <a class="btn ghost" id="tryDownload" hidden download data-i18n="try_download">Download PDF</a>
+          <a class="btn ghost" id="tryOpen" hidden target="_blank" rel="noopener" data-i18n="try_open">Open approval page</a>
+        </div>
+        <h4 data-i18n="try_result">Result</h4>
+        <pre id="tryOut" class="code">—</pre>
+      </div>
+    </section>
+
+    <section id="pricing" class="wrap section">
+      <h2 data-i18n="price_title">Simple monthly pricing</h2>
+      <p data-i18n="price_sub"></p>
+      <div class="grid4 pricing" id="pricingGrid"></div>
+      <p class="small" id="stripeNote"></p>
+      <p id="checkoutMsg" class="small"></p>
+    </section>
+
+    <section id="docs" class="wrap section">
+      <h2 data-i18n="docs_title">For developers & AI agents</h2>
+      <div class="grid2">
+        <div class="panel">
+          <div class="codehead"><strong data-i18n="docs_rest">REST example</strong><button class="btn small" data-copy="curlCode" data-i18n="docs_copy">Copy</button></div>
+          <pre class="code" id="curlCode"></pre>
+        </div>
+        <div class="panel">
+          <div class="codehead"><strong data-i18n="docs_mcp">MCP setup (Claude / Cursor)</strong><button class="btn small" data-copy="mcpCode" data-i18n="docs_copy">Copy</button></div>
+          <pre class="code" id="mcpCode"></pre>
+        </div>
+        <div class="panel">
+          <div class="codehead"><strong data-i18n="docs_n8n">n8n</strong><button class="btn small" data-copy="n8nCode" data-i18n="docs_copy">Copy</button></div>
+          <pre class="code" id="n8nCode"></pre>
+        </div>
+        <div class="panel">
+          <p><a href="/api/v1/openapi.json" data-i18n="docs_openapi">OpenAPI 3.1 spec</a> · <a href="/llms.txt">llms.txt</a> · <code>POST /mcp</code></p>
+          <p class="small">MCP endpoint: <code id="mcpUrl"></code></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer"><p data-i18n="footer"></p><p class="legal-links"><a href="/impressum">Impressum</a> · <a href="/privacy">Privacy / Datenschutz</a> · <a href="/terms">Terms / AGB</a></p></footer>
+
+  <script src="/i18n.js"><\/script>
+  <script src="/app.js"><\/script>
+</body>
+</html>
