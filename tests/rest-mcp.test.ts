@@ -77,12 +77,48 @@ describe("REST API", () => {
 });
 
 describe("MCP server (Streamable HTTP)", () => {
-  it("requires API key", async () => {
+  it("allows unauthenticated read-only discovery (initialize, ping, tools/list) for directory health checks", async () => {
     const { call } = await makeApp();
-    const r = await mcp(call, "tools/list", {});
-    expect(r.status).toBe(401);
+    const init = await mcp(call, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "glama-health", version: "1" } });
+    expect(init.status).toBe(200);
+    expect((await init.json()).result.serverInfo.name).toBe("euromcp");
+
+    const ping = await mcp(call, "ping", {});
+    expect(ping.status).toBe(200);
+
+    const list = await mcp(call, "tools/list", {});
+    expect(list.status).toBe(200);
+    const tools = (await list.json()).result.tools;
+    expect(tools).toHaveLength(15);
+
+    const note = await call("/mcp", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) });
+    expect(note.status).toBeLessThan(300);
+
+    // An invalid key is still rejected, even for discovery.
     const bad = await mcp(call, "tools/list", {}, "nope");
     expect(bad.status).toBe(401);
+    expect((await bad.json()).error.code).toBe("invalid_api_key");
+  });
+
+  it("requires API key for tools/call and for batches containing tools/call", async () => {
+    const { call } = await makeApp();
+    const r = await mcp(call, "tools/call", { name: "validate_iban", arguments: { iban: "DE89 3704 0044 0532 0130 00" } });
+    expect(r.status).toBe(401);
+    expect((await r.json()).error.code).toBe("missing_api_key");
+
+    const batch = await call("/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify([
+        { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} },
+        { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "validate_iban", arguments: { iban: "DE89 3704 0044 0532 0130 00" } } },
+      ]),
+    });
+    expect(batch.status).toBe(401);
+    expect((await batch.json()).error.code).toBe("missing_api_key");
+
+    const unknown = await mcp(call, "tools/somethingelse", {});
+    expect(unknown.status).toBe(401);
   });
 
   it("initialize handshake works", async () => {

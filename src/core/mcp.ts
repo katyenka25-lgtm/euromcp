@@ -58,37 +58,71 @@ function getKey(req: Request): string | null {
   return new URL(req.url).searchParams.get("api_key");
 }
 
+/**
+ * Read-only MCP discovery / handshake methods that directory health checks
+ * (e.g. Glama) call without credentials. They expose only server info and the
+ * public tool definitions; they never execute a tool or consume quota.
+ */
+const PUBLIC_DISCOVERY_METHODS = new Set([
+  "initialize",
+  "notifications/initialized",
+  "ping",
+  "tools/list",
+  "resources/list",
+  "resources/templates/list",
+  "prompts/list",
+]);
+
+/** True only if the body is a single message or a non-empty batch consisting solely of public discovery methods. */
+function isPublicDiscovery(body: unknown): boolean {
+  const msgs = Array.isArray(body) ? body : [body];
+  if (msgs.length === 0) return false;
+  return msgs.every((m: any) => m && typeof m === "object" && typeof m.method === "string" && PUBLIC_DISCOVERY_METHODS.has(m.method));
+}
+
+function missingKey(): Response {
+  return Response.json({ error: { code: "missing_api_key", message: "Missing API key. Send 'Authorization: Bearer <api_key>'." } }, { status: 401, headers: { ...CORS, "www-authenticate": "Bearer" } });
+}
+
 export async function handleMcp(req: Request, deps: AppDeps): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
-  // 1) Authenticate (no quota consumption for handshake / tools/list)
-  const key = getKey(req);
-  if (!key) {
-    return Response.json({ error: { code: "missing_api_key", message: "Missing API key. Send 'Authorization: Bearer <api_key>'." } }, { status: 401, headers: { ...CORS, "www-authenticate": "Bearer" } });
+  // Read the JSON-RPC body up front so we can tell discovery apart from tool execution.
+  let parsed: unknown;
+  let text = "";
+  if (req.method === "POST") {
+    text = await req.text();
+    try {
+      parsed = text ? JSON.parse(text) : undefined;
+    } catch {
+      parsed = undefined; // let the transport return a clean JSON-RPC parse error
+    }
   }
-  const record = await deps.store.getByHash(hashApiKey(key));
-  if (!record) return Response.json({ error: { code: "invalid_api_key", message: "Invalid API key." } }, { status: 401, headers: { ...CORS, "www-authenticate": "Bearer" } });
-  if (record.status !== "active") {
-    const err = new ApiError(403, record.status === "revoked" ? "api_key_revoked" : "api_key_suspended", "This API key is " + record.status + ".");
-    const { status, body } = errorBody(err);
-    return Response.json(body, { status, headers: CORS });
+
+  // 1) Authenticate (no quota consumption for handshake / tools/list).
+  //    Unauthenticated read-only discovery is allowed; everything else needs a valid key.
+  const key = getKey(req);
+  let record: Awaited<ReturnType<AppDeps["store"]["getByHash"]>> = null;
+  if (!key) {
+    if (!(req.method === "POST" && isPublicDiscovery(parsed))) return missingKey();
+  } else {
+    record = await deps.store.getByHash(hashApiKey(key));
+    if (!record) return Response.json({ error: { code: "invalid_api_key", message: "Invalid API key." } }, { status: 401, headers: { ...CORS, "www-authenticate": "Bearer" } });
+    if (record.status !== "active") {
+      const err = new ApiError(403, record.status === "revoked" ? "api_key_revoked" : "api_key_suspended", "This API key is " + record.status + ".");
+      const { status, body } = errorBody(err);
+      return Response.json(body, { status, headers: CORS });
+    }
   }
 
   // 2) Stateless JSON server: only POST (GET would open an SSE stream unsuitable for serverless).
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { ...CORS, allow: "POST, OPTIONS" } });
 
-  let parsed: unknown;
-  const text = await req.text();
-  try {
-    parsed = text ? JSON.parse(text) : undefined;
-  } catch {
-    parsed = undefined; // let the transport return a clean JSON-RPC parse error
-  }
-
   // 3) Quota: each tools/call costs 1 call; initialize/tools/list are free.
   const calls = countToolCalls(parsed);
   let lastAuth: AuthContext | undefined;
-  for (let i = 0; i < calls; i++) {
+  if (calls > 0 && !record) return missingKey(); // defensive: tool execution is never anonymous
+  for (let i = 0; i < calls && record; i++) {
     try {
       lastAuth = await consumeQuota(record, deps.store);
     } catch (err) {
