@@ -66,6 +66,15 @@ Backend selection (`src/core/runtime.ts`):
 Migrations live in `netlify/database/migrations/` and are applied automatically by Netlify on deploy.
 `EUAI_STORE=memory` or `EUAI_STORE=blobs` disables Postgres.
 
+## Glama
+
+EuroMCP is listed on Glama:
+
+- MCP server: [EuroMCP on Glama](https://glama.ai/mcp/servers/katyenka25-lgtm/euromcp) — browse the tools, check the quality score, and try the server online with [MCP Inspector](https://glama.ai/mcp/inspector).
+- Remote connector: [EuroMCP MCP connector](https://glama.ai/mcp/connectors/com.euromcp/euromcp).
+
+[![EuroMCP MCP server](https://glama.ai/mcp/servers/katyenka25-lgtm/euromcp/badges/score.svg)](https://glama.ai/mcp/servers/katyenka25-lgtm/euromcp)
+
 ## Architecture
 
 - `src/core/operations.ts` – single operation registry (Zod schemas + handlers) used by REST, OpenAPI and MCP.
