@@ -73,9 +73,17 @@ export function buildOpenApi(baseUrl = "") {
       schema = { type: "object" };
     }
     delete schema.$schema;
-    const isGet = op.name === "get_usage";
+    const isGet = op.name === "get_usage" || op.restMethod === "GET";
+    const queryParams = isGet && op.restMethod === "GET"
+      ? Object.entries((schema.properties ?? {}) as Record<string, Record<string, unknown>>).map(([name, prop]) => ({
+          name, in: "query", required: ((schema.required ?? []) as string[]).includes(name),
+          schema: prop.type === "array" ? { type: "string", description: prop.description } : prop,
+          ...(prop.description ? { description: prop.description } : {}),
+        }))
+      : undefined;
     paths["/api/v1" + op.restPath] = {
       [isGet ? "get" : "post"]: {
+        ...(queryParams ? { parameters: queryParams } : {}),
         operationId: op.name,
         summary: op.title,
         description: op.description,
@@ -98,7 +106,7 @@ export function buildOpenApi(baseUrl = "") {
     info: {
       title: "EuroMCP API",
       version: API_VERSION,
-      description: "Unified B2B/developer REST API + MCP server for EU/DACH business tools: VAT (VIES/UID) & IBAN validation, business-day/holiday/notice-period engine, template PDF generation. MCP endpoint: POST /mcp.",
+      description: "Unified B2B/developer REST API + MCP server for EU/DACH business tools: EU/DACH e-invoices (ZUGFeRD/Factur-X, ebInterface), VAT (VIES/UID) & IBAN validation, business-day/holiday/notice-period engine, template PDF generation, Human-in-the-Loop approvals, EPC/SEPA payment QR codes, official ECB exchange rates & EU VAT / reverse-charge calculator, GDPR/PII anonymization. MCP endpoint: POST /mcp.",
       contact: { name: "REM Rein e.U." },
     },
     servers: [{ url: baseUrl || "/" }],

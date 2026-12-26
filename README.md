@@ -9,7 +9,7 @@ Unified B2B / developer REST API + MCP server for AI agents, operated by REM Rei
 
 License: [MIT](LICENSE).
 
-## Modules and operations (15 REST endpoints = 15 MCP tools)
+## Modules and operations (19 REST endpoints = 19 MCP tools)
 
 | # | Module | REST (`/api/v1` + …) | MCP tool |
 | --- | --- | --- | --- |
@@ -18,6 +18,9 @@ License: [MIT](LICENSE).
 | 3 | Template PDFs: quotes, certificates, documents | `POST /pdf/generate` | `generate_pdf` |
 | 4 | Human-in-the-Loop approvals (1-click approval page `/approve/<token>`) | `POST /approvals/create`, `/approvals/get`, `/approvals/list`, `/approvals/cancel` | `create_approval`, `get_approval`, `list_approvals`, `cancel_approval` |
 | 5 | Business days, holidays & notice periods (AT/DE/EU) | `POST /deadlines/holidays`, `/deadlines/is-business-day`, `/deadlines/add-business-days`, `/deadlines/business-days-between`, `/deadlines/notice-period` | `list_holidays`, `is_business_day`, `add_business_days`, `business_days_between`, `calculate_notice_period` |
+| 6 (v2) | EPC / SEPA payment QR (GiroCode, EPC069-12 v002) | `POST /sepa-qr` | `generate_sepa_qr` |
+| 7 (v2) | Official ECB exchange rates & EU VAT / reverse-charge calculator (27 states, 2026 rates) | `GET /ecb-rates`, `POST /eu-vat-calc` | `get_ecb_exchange_rates`, `calculate_eu_vat` |
+| 8 (v2) | GDPR / PII anonymizer (redact, mask, pseudonymize) | `POST /gdpr/anonymize` | `anonymize_pii` |
 | – | Account | `GET /account/usage` | `get_usage` |
 
 Public: `GET /api/v1/health` (includes `storage`: `postgres` | `netlify-blobs` | `memory`), `GET /api/v1/openapi.json` (OpenAPI 3.1), `/llms.txt`.

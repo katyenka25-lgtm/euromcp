@@ -4,7 +4,8 @@ Canonical site: https://euromcp.com (paths below are relative to https://euromcp
 
 > EU/DACH business tools for AI agents: e-invoice generation & parsing (ZUGFeRD 2.x / Factur-X PDF + XML, Austrian ebInterface 6.1),
 > VAT (VIES/UID) & IBAN validation, template PDF generation (quotes, certificates, documents), Human-in-the-Loop approvals,
-> and a business-day / holiday / notice-period engine — in all 24 official EU languages: bg, cs, da, de, el, en, es, et, fi, fr, ga, hr, hu, it, lt, lv, mt, nl, pl, pt, ro, sk, sl, sv.
+> a business-day / holiday / notice-period engine, EPC/SEPA payment QR codes, official ECB exchange rates & EU VAT / reverse-charge calculator,
+> and a GDPR/PII anonymizer — in all 24 official EU languages: bg, cs, da, de, el, en, es, et, fi, fr, ga, hr, hu, it, lt, lv, mt, nl, pl, pt, ro, sk, sl, sv.
 
 ## Endpoints
 
@@ -45,6 +46,16 @@ Module 5 – Business days & notice periods
 - /api/v1/deadlines/business-days-between — {"startDate": "...", "endDate": "...", "country": "HU"}
 - /api/v1/deadlines/notice-period — {"rule": "at_angg_employer", "noticeDate": "...", "yearsOfService": 1, "locale": "hu"}
 
+Module 6 (v2) – EPC / SEPA payment QR (GiroCode)
+- /api/v1/sepa-qr — {"iban": "AT61 1904 3002 3457 3201", "bic": "BKAUATWW", "beneficiaryName": "REM Rein e.U.", "amount": 49.90, "remittanceText": "Rechnung 2026-001"} (or "creditorReference": "RF18539007547034" instead of remittanceText; optional "purposeCode": "GDDS"). Returns EPC069-12 v002 payload + svg + pngDataUrl.
+
+Module 7 (v2) – ECB exchange rates & EU VAT / reverse-charge calculator
+- GET /api/v1/ecb-rates?date=YYYY-MM-DD&base=EUR&symbols=USD,CHF,HUF,GBP&amount=100 — official ECB euro reference rates, cross rates (e.g. base=USD), cached; stale cache with warning if ECB is unreachable.
+- /api/v1/eu-vat-calc — {"amount": 100, "amountType": "net|gross", "sellerCountry": "AT", "buyerCountry": "DE", "customerType": "B2B|B2C", "buyerVatId": "DE123456789", "supplyType": "goods|services|digital_services", "rateType": "standard|reduced", "ossRegistered": false} -> treatment, vatRate, net, vat, gross, invoiceNote, legalBasis (2026 rates, 27 EU states).
+
+Module 8 (v2) – GDPR / PII anonymizer
+- /api/v1/gdpr/anonymize — {"text": "...", "mode": "redact|mask|pseudonymize", "entityTypes": ["EMAIL", "IBAN"], "includeMapping": false, "salt": "..."} -> anonymizedText, summary counts, entities, optional mapping.
+
 Account
 - GET /api/v1/account/usage — plan and remaining monthly quota
 
@@ -54,7 +65,8 @@ VAT categories for e-invoices (EN 16931): S standard (20/19/10/7 %), AE reverse 
 ## MCP tools
 
 generate_einvoice, parse_einvoice, validate_iban, validate_vat, generate_pdf, create_approval, get_approval, list_approvals, cancel_approval,
-list_holidays, is_business_day, add_business_days, business_days_between, calculate_notice_period, get_usage
+list_holidays, is_business_day, add_business_days, business_days_between, calculate_notice_period, get_usage,
+generate_sepa_qr, get_ecb_exchange_rates, calculate_eu_vat, anonymize_pii
 
 ## Plans (monthly)
 

@@ -1,7 +1,7 @@
 {
   "name": "eu-ai-toolkit",
   "version": "1.0.0",
-  "description": "EuroMCP \u2014 Unified EU/DACH B2B & AI Agent REST API + MCP Server (e-invoicing, VIES VAT/IBAN, PDF templates, HITL approvals, EU business days)",
+  "description": "EuroMCP — Unified EU/DACH B2B & AI Agent REST API + MCP Server (e-invoicing, VIES VAT/IBAN, PDF templates, HITL approvals, EU business days)",
   "main": "index.js",
   "scripts": {
     "test": "vitest run",
@@ -34,6 +34,7 @@
     "fast-xml-parser": "^5.12.1",
     "pdf-lib": "^1.17.1",
     "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -41,6 +42,7 @@
     "@netlify/functions": "^7.1.1",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"

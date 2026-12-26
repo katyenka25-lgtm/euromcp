@@ -198,6 +198,6 @@ describe("Module 5 – REST & MCP", () => {
       expect(spec.paths[p], p).toBeTruthy();
     }
     const health = await (await call("/api/v1/health")).json();
-    expect(health.operations.length).toBe(15);
+    expect(health.operations.length).toBe(19);
   });
 });

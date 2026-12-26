@@ -92,7 +92,7 @@ export async function handleRest(req: Request, deps: AppDeps): Promise<Response>
     const op = findOperationByPath(sub);
     if (!op) throw new ApiError(404, "not_found", "Unknown endpoint " + path);
 
-    const isGet = op.name === "get_usage";
+    const isGet = op.name === "get_usage" || op.restMethod === "GET";
     if (isGet ? req.method !== "GET" : req.method !== "POST") {
       throw new ApiError(405, "method_not_allowed", (isGet ? "GET" : "POST") + " required");
     }
@@ -102,6 +102,7 @@ export async function handleRest(req: Request, deps: AppDeps): Promise<Response>
 
     let raw: unknown = {};
     if (!isGet) raw = await readJson(req);
+    else if (op.restMethod === "GET") raw = Object.fromEntries([...url.searchParams.entries()].filter(([, v]) => v !== ""));
     const input = parseInput(op, raw);
 
     if (op.name === "generate_pdf") {

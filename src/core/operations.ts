@@ -10,6 +10,10 @@ import { generatePdf } from "../modules/pdfGenerator/index.js";
 import { cancelApproval, createApproval, getApproval, listApprovals, type ApprovalDeps } from "../modules/approvals/index.js";
 import { generateEinvoice } from "../modules/einvoice/index.js";
 import { parseEinvoice } from "../modules/einvoice/parser.js";
+import { generateSepaQr } from "../modules/sepaQr/index.js";
+import { getEcbRates } from "../modules/ecbVat/rates.js";
+import { calculateEuVat, EU_MEMBER_STATES } from "../modules/ecbVat/vatCalc.js";
+import { anonymizePii, PII_ENTITY_TYPES } from "../modules/gdpr/anonymize.js";
 
 /**
  * Single operation registry consumed by BOTH the REST API and the MCP server,
@@ -19,7 +23,9 @@ export interface OperationDef<S extends z.ZodObject<any> = z.ZodObject<any>> {
   /** MCP tool name */
   name: string;
   title: string;
-  module: "vatIban" | "deadlines" | "pdf" | "account" | "approvals" | "einvoice";
+  module: "vatIban" | "deadlines" | "pdf" | "account" | "approvals" | "einvoice" | "sepaQr" | "ecbVat" | "gdpr";
+  /** REST HTTP method (default POST; GET operations take their input from query parameters). */
+  restMethod?: "GET" | "POST";
   /** REST path under /api/v1 */
   restPath: string;
   description: string;
@@ -360,8 +366,85 @@ export const operations: OperationDef[] = [
     },
     readOnly: true,
   },
+  // ---------------- v2 module 6: EPC / SEPA payment QR ----------------
+  {
+    name: "generate_sepa_qr",
+    title: "Generate EPC / SEPA payment QR code (GiroCode)",
+    module: "sepaQr",
+    restPath: "/sepa-qr",
+    description: "Generate a standard EPC069-12 (version 002, UTF-8, SCT) SEPA Credit Transfer QR code ('GiroCode' / EPC QR) that banking apps can scan to pre-fill a transfer. Validates the beneficiary IBAN (ISO 13616 / mod-97), optional BIC, beneficiary name (max 70 chars), optional EUR amount (0.01-999999999.99), structured ISO 11649 creditor reference (RF...) OR unstructured remittance text (max 140 chars), optional 4-char purpose code. Returns the EPC payload string plus the QR code as SVG and PNG base64 data URL.",
+    schema: z.object({
+      iban: z.string().min(5).max(64).describe("Beneficiary IBAN, spaces allowed, e.g. 'AT61 1904 3002 3457 3201'"),
+      bic: z.string().max(16).optional().describe("Beneficiary BIC (8 or 11 chars), optional in EPC version 002"),
+      beneficiaryName: z.string().min(1).max(70).describe("Name of the beneficiary (max 70 characters)"),
+      amount: z.number().min(0.01).max(999999999.99).optional().describe("Amount in EUR, 0.01 to 999999999.99, max 2 decimals (optional)"),
+      creditorReference: z.string().max(40).optional().describe("Structured ISO 11649 creditor reference, e.g. RF18539007547034 (mutually exclusive with remittanceText)"),
+      remittanceText: z.string().max(140).optional().describe("Unstructured remittance information, max 140 characters (e.g. invoice number)"),
+      purposeCode: z.string().max(4).optional().describe("ISO 20022 purpose code, 4 characters, e.g. GDDS, SALA"),
+      beneficiaryToOriginatorInfo: z.string().max(70).optional().describe("Beneficiary to originator information, max 70 characters"),
+      includePng: z.boolean().optional().describe("Include PNG data URL (default true)"),
+      includeSvg: z.boolean().optional().describe("Include SVG markup (default true)"),
+      size: z.number().int().min(64).max(2048).optional().describe("QR image width in pixels (default 512)"),
+    }),
+    handler: (input) => generateSepaQr(input),
+    readOnly: true,
+  },
+  // ---------------- v2 module 7: ECB rates & EU VAT calculator ----------------
+  {
+    name: "get_ecb_exchange_rates",
+    title: "Get official ECB euro reference exchange rates",
+    module: "ecbVat",
+    restPath: "/ecb-rates",
+    restMethod: "GET",
+    description: "Official euro foreign exchange reference rates published by the European Central Bank (daily feed, 90-day history, full history for older dates). Optional date (YYYY-MM-DD; weekends/holidays fall back to the latest previous publication), base currency (default EUR) and symbols. Supports cross rates between any two ECB currencies (e.g. USD -> HUF) and converts an optional amount. In-memory caching (1 h); if the ECB is unreachable, cached rates are returned with a warning, otherwise a clear 503 error. REST: GET /api/v1/ecb-rates?date=YYYY-MM-DD&base=EUR&symbols=USD,CHF,HUF,GBP.",
+    schema: z.object({
+      date: isoDate.optional().describe("Reference date YYYY-MM-DD (default: latest publication)"),
+      base: z.string().length(3).optional().describe("Base currency, ISO 4217 (default EUR)"),
+      symbols: z.union([z.string().max(400), z.array(z.string().length(3)).max(50)]).optional().describe("Target currencies, comma-separated string (REST query) or array, e.g. 'USD,CHF,HUF,GBP' (default: all)"),
+      amount: z.union([z.number().min(0), z.string().max(30)]).optional().describe("Amount in the base currency to convert (default 1)"),
+    }),
+    handler: (input) => getEcbRates(input),
+    readOnly: true,
+  },
+  {
+    name: "calculate_eu_vat",
+    title: "Calculate EU/DACH VAT & reverse charge",
+    module: "ecbVat",
+    restPath: "/eu-vat-calc",
+    description: "Deterministic EU/DACH VAT and reverse-charge calculator for all 27 EU member states (2026 standard and reduced rates). Converts net <-> gross and determines the VAT treatment from seller country, buyer country, B2B/B2C and optional buyer VAT ID: domestic VAT, intra-EU B2B reverse charge (Art. 196 services / Art. 138 exempt intra-Community supply of goods), export of goods (0 %, Art. 146), services to non-EU customers, or B2C destination VAT via OSS. Returns net, VAT, gross, applied rate, invoice note and the legal basis. Indicative, not tax advice.",
+    schema: z.object({
+      amount: z.number().min(0).describe("Amount to calculate with"),
+      amountType: z.enum(["net", "gross"]).optional().describe("Whether amount is net (default) or gross (incl. VAT)"),
+      sellerCountry: z.string().length(2).describe("Seller country, EU member state ISO code, e.g. AT, DE, HU"),
+      buyerCountry: z.string().length(2).describe("Buyer country ISO code (EU or non-EU), e.g. DE, CH, US"),
+      customerType: z.enum(["B2B", "B2C"]).optional().describe("Default: B2B if buyerVatId is given, otherwise B2C"),
+      buyerVatId: z.string().max(32).optional().describe("Buyer EU VAT ID incl. country prefix, e.g. DE123456789 (format-checked)"),
+      supplyType: z.enum(["goods", "services", "digital_services"]).optional().describe("goods, services (default) or digital_services (TBE services to consumers)"),
+      rateType: z.enum(["standard", "reduced", "reduced2", "super_reduced"]).optional().describe("Rate category of the applicable country (default standard)"),
+      vatRate: z.number().min(0).max(30).optional().describe("Explicit VAT rate in %; must be a 2026 rate of the applicable country"),
+      ossRegistered: z.boolean().optional().describe("Seller applies destination VAT for intra-EU B2C supplies (OSS / above EUR 10,000 threshold)"),
+    }),
+    handler: (input) => calculateEuVat(input),
+    readOnly: true,
+  },
+  // ---------------- v2 module 8: GDPR / PII anonymizer ----------------
+  {
+    name: "anonymize_pii",
+    title: "Anonymize personal data (GDPR / PII)",
+    module: "gdpr",
+    restPath: "/gdpr/anonymize",
+    description: "Detect and anonymize common EU/DACH personal data in text: email addresses, IBANs (checksum-validated), EU VAT/UID numbers, phone numbers (AT/DE/EU formats), IPv4/IPv6 addresses, credit card numbers (Luhn-checked), Austrian social security numbers (SVNR, checksum), German tax IDs (Steuer-ID, checksum) and dates of birth (only when a birth-related keyword precedes the date). Modes: 'redact' (numbered placeholders like [EMAIL_1]), 'mask' (partial masking like m***@e******.com), 'pseudonymize' (deterministic salted placeholders). Optional entityTypes filter and includeMapping (replacement -> original, for reversible workflows). Returns a summary count per entity type. Processed locally, nothing stored.",
+    schema: z.object({
+      text: z.string().max(500_000).describe("Input text to anonymize"),
+      mode: z.enum(["redact", "mask", "pseudonymize"]).optional().describe("Anonymization mode (default redact)"),
+      entityTypes: z.array(z.enum(PII_ENTITY_TYPES)).max(20).optional().describe("Only anonymize these entity types (default: all)"),
+      includeMapping: z.boolean().optional().describe("Include mapping of replacement -> original value (default false)"),
+      salt: z.string().max(200).optional().describe("Secret salt for pseudonymize mode (same value + salt => same pseudonym)"),
+    }),
+    handler: (input) => anonymizePii(input),
+    readOnly: true,
+  },
 ];
-
 
 export function findOperation(name: string): OperationDef | undefined {
   return operations.find((o) => o.name === name);
@@ -379,4 +462,4 @@ export function parseInput<T = any>(op: OperationDef, raw: unknown): T {
   return res.data as T;
 }
 
-export const catalog = { ibanCountries: Object.keys(IBAN_COUNTRIES), vatCountries: Object.keys(VAT_COUNTRIES), holidayCountries: SUPPORTED_COUNTRIES };
+export const catalog = { ibanCountries: Object.keys(IBAN_COUNTRIES), vatCountries: Object.keys(VAT_COUNTRIES), holidayCountries: SUPPORTED_COUNTRIES, euVatCountries: EU_MEMBER_STATES };

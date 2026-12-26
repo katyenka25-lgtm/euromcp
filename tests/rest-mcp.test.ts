@@ -89,7 +89,7 @@ describe("MCP server (Streamable HTTP)", () => {
     const list = await mcp(call, "tools/list", {});
     expect(list.status).toBe(200);
     const tools = (await list.json()).result.tools;
-    expect(tools).toHaveLength(15);
+    expect(tools).toHaveLength(19);
 
     const note = await call("/mcp", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) });
     expect(note.status).toBeLessThan(300);
@@ -135,7 +135,7 @@ describe("MCP server (Streamable HTTP)", () => {
     expect(r.status).toBe(200);
     const j = await r.json();
     const names = j.result.tools.map((t: any) => t.name).sort();
-    expect(names).toEqual(["add_business_days", "business_days_between", "calculate_notice_period", "cancel_approval", "create_approval", "generate_einvoice", "generate_pdf", "get_approval", "get_usage", "is_business_day", "list_approvals", "list_holidays", "parse_einvoice", "validate_iban", "validate_vat"]);
+    expect(names).toEqual(["add_business_days", "anonymize_pii", "business_days_between", "calculate_eu_vat", "calculate_notice_period", "cancel_approval", "create_approval", "generate_einvoice", "generate_pdf", "generate_sepa_qr", "get_approval", "get_ecb_exchange_rates", "get_usage", "is_business_day", "list_approvals", "list_holidays", "parse_einvoice", "validate_iban", "validate_vat"]);
     for (const t of j.result.tools) expect(t.inputSchema.type).toBe("object");
     expect(await store.getUsage(ids.free!, new Date().toISOString().slice(0, 7))).toBe(0);
   });
