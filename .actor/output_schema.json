@@ -1,0 +1,26 @@
+{
+  "$schema": "https://apify-projects.github.io/actor-json-schemas/output.json?v=0.3",
+  "actorOutputSchemaVersion": 1,
+  "title": "EuroMCP output",
+  "description": "EuroMCP runs as a Standby MCP server. Its output is the live web server of the run: the MCP endpoint, the health check, and the server root.",
+  "properties": {
+    "mcpEndpoint": {
+      "type": "string",
+      "title": "MCP endpoint",
+      "description": "Streamable HTTP endpoint of the EuroMCP server (POST /mcp). Connect an MCP client here and send your EuroMCP API key as a Bearer token.",
+      "template": "{{run.containerUrl}}mcp"
+    },
+    "status": {
+      "type": "string",
+      "title": "Health status",
+      "description": "Health check of the running EuroMCP server (GET /health).",
+      "template": "{{run.containerUrl}}health"
+    },
+    "overview": {
+      "type": "string",
+      "title": "Server overview",
+      "description": "Root URL of the running EuroMCP server, which returns the service status and the MCP path.",
+      "template": "{{run.containerUrl}}"
+    }
+  }
+}

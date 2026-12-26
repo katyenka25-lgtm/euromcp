@@ -1,0 +1,287 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "EuroMCP MCP Server",
+    "version": "1.0.0",
+    "description": "HTTP interface of the EuroMCP Apify Standby Actor. GET /health reports readiness. POST /mcp is the Streamable HTTP endpoint of the Model Context Protocol server, which exposes 15 EU/DACH B2B tools (ZUGFeRD / Factur-X / ebInterface e-invoicing, VIES VAT and IBAN validation, PDF, quote and certificate generation, Human-in-the-Loop approvals, and EU/DACH business-day and notice-period calculators). Requests to /mcp are forwarded to the hosted EuroMCP service at https://euromcp.com.",
+    "contact": {
+      "name": "REM Rein e.U.",
+      "url": "https://euromcp.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "The Actor's Standby web server"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Health check",
+        "description": "Returns the service status. Also answers the Apify Standby readiness probe. No API key required.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The server is healthy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "example": {
+                  "ok": true,
+                  "service": "euromcp",
+                  "mcp": "/mcp",
+                  "upstream": "https://euromcp.com",
+                  "docs": "https://euromcp.com"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "operationId": "healthHead",
+        "summary": "Health check without a response body",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The server is healthy."
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcpPost",
+        "summary": "MCP Streamable HTTP endpoint",
+        "description": "Sends a JSON-RPC 2.0 Model Context Protocol message (for example initialize, tools/list, or tools/call). Tool discovery is allowed without a key; tool calls require a EuroMCP API key in the Authorization: Bearer header or the X-API-Key header.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "Mcp-Session-Id",
+            "in": "header",
+            "required": false,
+            "description": "MCP session identifier, when the client uses sessions.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "MCP-Protocol-Version",
+            "in": "header",
+            "required": false,
+            "description": "MCP protocol version negotiated by the client.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonRpcRequest"
+              },
+              "example": {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/list",
+                "params": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response, as application/json or as a text/event-stream.",
+            "headers": {
+              "Mcp-Session-Id": {
+                "description": "MCP session identifier, when a session is used.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The message was a notification or response and was accepted."
+          },
+          "401": {
+            "description": "Missing or invalid API key for a tool call."
+          },
+          "429": {
+            "description": "Monthly quota or rate limit exceeded."
+          },
+          "502": {
+            "description": "The hosted EuroMCP upstream service could not be reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "mcpGet",
+        "summary": "Open the MCP server-to-client stream",
+        "description": "Opens the Streamable HTTP GET stream of the MCP endpoint, forwarded to the hosted EuroMCP service.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "description": "Server-sent events stream.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "The MCP endpoint does not offer a GET stream."
+          }
+        }
+      },
+      "delete": {
+        "operationId": "mcpDelete",
+        "summary": "End an MCP session",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "description": "The session was ended."
+          },
+          "405": {
+            "description": "The MCP endpoint does not support session termination."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "EuroMCP API key issued after subscription at https://euromcp.com."
+      },
+      "apiKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "EuroMCP API key, as an alternative to the Authorization header."
+      }
+    },
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "service": {
+            "type": "string"
+          },
+          "mcp": {
+            "type": "string",
+            "description": "Path of the MCP endpoint."
+          },
+          "upstream": {
+            "type": "string"
+          },
+          "docs": {
+            "type": "string"
+          }
+        }
+      },
+      "JsonRpcRequest": {
+        "type": "object",
+        "required": [
+          "jsonrpc",
+          "method"
+        ],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "enum": [
+              "2.0"
+            ]
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "example": "tools/list"
+          },
+          "params": {
+            "type": "object"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
