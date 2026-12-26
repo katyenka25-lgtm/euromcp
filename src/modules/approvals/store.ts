@@ -33,6 +33,10 @@ export interface ApprovalStore {
    */
   decideIfPending(id: string, update: Partial<ApprovalRecord>): Promise<ApprovalRecord | null>;
   listByOwner(ownerKeyHash: string): Promise<ApprovalRecord[]>;
+  /** Delete all approval records of one owner (account deletion). Returns the number deleted. */
+  deleteByOwner?(ownerKeyHash: string): Promise<number>;
+  /** Retention: delete records whose validity expired before the cutoff. Returns the number deleted. */
+  deleteExpiredBefore?(cutoff: Date): Promise<number>;
 }
 
 export class InMemoryApprovalStore implements ApprovalStore {
@@ -51,6 +55,20 @@ export class InMemoryApprovalStore implements ApprovalStore {
   }
   async listByOwner(ownerKeyHash: string) {
     return [...this.byId.values()].filter((r) => r.ownerKeyHash === ownerKeyHash).map((r) => structuredClone(r));
+  }
+  private drop(r: ApprovalRecord) {
+    this.byId.delete(r.id);
+    this.tokens.delete(r.token);
+  }
+  async deleteByOwner(ownerKeyHash: string) {
+    let n = 0;
+    for (const r of [...this.byId.values()]) if (r.ownerKeyHash === ownerKeyHash) { this.drop(r); n++; }
+    return n;
+  }
+  async deleteExpiredBefore(cutoff: Date) {
+    let n = 0;
+    for (const r of [...this.byId.values()]) if (Date.parse(r.expiresAt) < cutoff.getTime()) { this.drop(r); n++; }
+    return n;
   }
 }
 
@@ -102,5 +120,25 @@ export class NetlifyBlobsApprovalStore implements ApprovalStore {
       if (r) out.push(r);
     }
     return out;
+  }
+  private async dropBlob(r: ApprovalRecord) {
+    await this.blobs.delete("approvals/" + safe(r.id));
+    await this.blobs.delete("approval-tokens/" + safe(r.token));
+    await this.blobs.delete("approval-locks/" + safe(r.id));
+    await this.blobs.delete("approvals-owner/" + safe(r.ownerKeyHash) + "/" + safe(r.id));
+  }
+  async deleteByOwner(ownerKeyHash: string) {
+    const list = await this.listByOwner(ownerKeyHash);
+    for (const r of list) await this.dropBlob(r);
+    return list.length;
+  }
+  async deleteExpiredBefore(cutoff: Date) {
+    const { blobs } = await this.blobs.list({ prefix: "approvals/" });
+    let n = 0;
+    for (const b of blobs) {
+      const r = (await this.blobs.get(b.key, { type: "json" })) as ApprovalRecord | null;
+      if (r?.id && Date.parse(r.expiresAt) < cutoff.getTime()) { await this.dropBlob(r); n++; }
+    }
+    return n;
   }
 }

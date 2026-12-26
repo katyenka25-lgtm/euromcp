@@ -113,4 +113,29 @@ export class NetlifyBlobsKeyStore implements KeyStore {
     await this.blobs.setJSON(k, { count: n });
     return n;
   }
+
+  async listUsage(keyId: string) {
+    const prefix = "usage/" + safe(keyId) + "/";
+    const { blobs } = await this.blobs.list({ prefix });
+    const out = [];
+    for (const b of blobs) {
+      const u = (await this.blobs.get(b.key, { type: "json" })) as { count?: number } | null;
+      out.push({ keyId, period: b.key.slice(prefix.length), count: Number(u?.count ?? 0) });
+    }
+    return out.sort((a, b) => a.period.localeCompare(b.period));
+  }
+
+  async deleteKey(id: string) {
+    const rec = await this.getById(id);
+    if (rec) {
+      await this.blobs.delete("hash/" + safe(rec.keyHash));
+      if (rec.email) await this.blobs.delete("email/" + emailKey(rec.email) + "/" + safe(id));
+      if (rec.stripeCustomerId) await this.blobs.delete("customer/" + safe(rec.stripeCustomerId) + "/" + safe(id));
+      if (rec.stripeSubscriptionId) await this.blobs.delete("subscription/" + safe(rec.stripeSubscriptionId) + "/" + safe(id));
+    }
+    const prefix = "usage/" + safe(id) + "/";
+    const { blobs } = await this.blobs.list({ prefix });
+    for (const b of blobs) await this.blobs.delete(b.key);
+    await this.blobs.delete("keys/" + safe(id));
+  }
 }

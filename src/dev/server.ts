@@ -35,8 +35,8 @@ async function main() {
     // Static legal pages (on Netlify these are served from public/ via redirects).
     const pathname = new URL(url).pathname.replace(/\/$/, "");
     const legal = pathname.replace(/\.html$/, "");
-    if (["/impressum", "/privacy", "/terms"].includes(legal) && (req.method === "GET" || req.method === "HEAD")) {
-      const file = fileURLToPath(new URL("../../public" + legal + ".html", import.meta.url));
+    if (["/impressum", "/privacy", "/terms", "/avv", "/dpa"].includes(legal) && (req.method === "GET" || req.method === "HEAD")) {
+      const file = fileURLToPath(new URL("../../public" + (legal === "/dpa" ? "/avv" : legal) + ".html", import.meta.url));
       res.statusCode = 200;
       res.setHeader("content-type", "text/html; charset=utf-8");
       res.end(await readFile(file));

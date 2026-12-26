@@ -16,6 +16,13 @@ export interface ApiKeyRecord {
   stripeSubscriptionId?: string;
   createdAt: string;
   updatedAt: string;
+  /** B2B details collected for paid plans. */
+  companyName?: string;
+  vatId?: string;
+  /** Acceptance of AGB + AVV (checkbox). */
+  termsAcceptedAt?: string;
+  termsVersion?: string;
+  dpaVersion?: string;
 }
 
 export interface UsageRecord {
@@ -43,6 +50,12 @@ export interface KeyStore {
   markEventProcessed(eventId: string): Promise<boolean>;
   /** Optional generic counter (rate limiting). */
   incrementCounter?(bucket: string): Promise<number>;
+  /** Monthly usage counters of one key (account export). */
+  listUsage?(keyId: string): Promise<UsageRecord[]>;
+  /** Permanently delete a key and its usage counters (account deletion). */
+  deleteKey?(id: string): Promise<void>;
+  /** Delete rate-limit counters last updated before the cutoff (retention). */
+  deleteCountersBefore?(cutoff: Date): Promise<number>;
 }
 
 export function hashApiKey(key: string): string {
@@ -102,6 +115,17 @@ export class InMemoryKeyStore implements KeyStore {
   listAll(): ApiKeyRecord[] {
     return [...this.byId.values()].map((r) => ({ ...r }));
   }
+  async listUsage(keyId: string) {
+    const out: UsageRecord[] = [];
+    for (const [k, count] of this.usage) {
+      if (k.startsWith(keyId + ":")) out.push({ keyId, period: k.slice(keyId.length + 1), count });
+    }
+    return out.sort((a, b) => a.period.localeCompare(b.period));
+  }
+  async deleteKey(id: string) {
+    this.byId.delete(id);
+    for (const k of [...this.usage.keys()]) if (k.startsWith(id + ":")) this.usage.delete(k);
+  }
 }
 
 export interface IssueKeyInput {
@@ -112,6 +136,11 @@ export interface IssueKeyInput {
   mode?: "live" | "test";
   /** Provide a fixed plaintext key (e.g. local dev seed). */
   plaintext?: string;
+  companyName?: string;
+  vatId?: string;
+  termsAcceptedAt?: string;
+  termsVersion?: string;
+  dpaVersion?: string;
 }
 
 /** Create and persist a new API key. Returns the plaintext exactly once. */
@@ -130,6 +159,11 @@ export async function issueApiKey(store: KeyStore, input: IssueKeyInput): Promis
     createdAt: now,
     updatedAt: now,
   };
+  if (input.companyName) record.companyName = input.companyName;
+  if (input.vatId) record.vatId = input.vatId;
+  if (input.termsAcceptedAt) record.termsAcceptedAt = input.termsAcceptedAt;
+  if (input.termsVersion) record.termsVersion = input.termsVersion;
+  if (input.dpaVersion) record.dpaVersion = input.dpaVersion;
   await store.save(record);
   return { record, plaintext };
 }

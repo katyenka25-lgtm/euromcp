@@ -112,4 +112,14 @@ export class PostgresApprovalStore implements ApprovalStore {
   async listByOwner(ownerKeyHash: string) {
     return (await this.db.query<ApprovalRow>("SELECT " + COLS + " FROM approvals WHERE owner_key_hash = $1 ORDER BY created_at DESC", [ownerKeyHash])).map(toRecord);
   }
+
+  async deleteByOwner(ownerKeyHash: string) {
+    const rows = await this.db.query<{ id: string }>("DELETE FROM approvals WHERE owner_key_hash = $1 RETURNING id", [ownerKeyHash]);
+    return rows.length;
+  }
+  /** Retention rule (AGB 10.3 / AVV 9.2): delete 12 months after expiry of validity. */
+  async deleteExpiredBefore(cutoff: Date) {
+    const rows = await this.db.query<{ id: string }>("DELETE FROM approvals WHERE expires_at < $1::timestamptz RETURNING id", [cutoff.toISOString()]);
+    return rows.length;
+  }
 }

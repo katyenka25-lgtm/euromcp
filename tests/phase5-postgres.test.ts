@@ -56,6 +56,9 @@ describe("Postgres stores against a real local Postgres", () => {
     const sql = readFileSync("netlify/database/migrations/20261224190000_init_stores/migration.sql", "utf8");
     await pool.query(sql);
     await pool.query(sql); // idempotent re-apply
+    const sql2 = readFileSync("netlify/database/migrations/20261226190000_legal_v21/migration.sql", "utf8");
+    await pool.query(sql2);
+    await pool.query(sql2);
     db = { async query<T>(text: string, params?: unknown[]) { return (await pool.query(text, params)).rows as T[]; } };
   }, 120_000);
 

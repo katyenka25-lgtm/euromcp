@@ -22,6 +22,49 @@ export function buildOpenApi(baseUrl = "") {
       },
     },
   };
+  paths["/api/v1/keys/free"] = {
+    post: {
+      operationId: "createFreeKey", summary: "Issue a free API key (requires acceptance of AGB 2.1 and AVV 1.1)", tags: ["account"], security: [],
+      requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["email", "acceptedTerms"], properties: {
+        email: { type: "string", format: "email" },
+        acceptedTerms: { type: "boolean", description: "Must be true: the customer actively accepted the Terms (https://euromcp.com/terms, v2.1) and the DPA (https://euromcp.com/dpa, v1.1)." },
+      } } } } },
+      responses: { "201": { description: "API key issued (shown once)" }, "400": { description: "Invalid email or terms not accepted" }, "429": { description: "Rate limited" } },
+    },
+  };
+  paths["/api/v1/billing/checkout"] = {
+    post: {
+      operationId: "createCheckout", summary: "Create a Stripe Checkout session for a paid plan (company name, VAT ID and acceptance of AGB 2.1 + AVV 1.1 required)", tags: ["billing"], security: [],
+      requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["plan", "companyName", "vatId", "acceptedTerms"], properties: {
+        plan: { type: "string", enum: ["starter", "pro", "business"] },
+        email: { type: "string", format: "email" },
+        companyName: { type: "string", minLength: 2, maxLength: 200 },
+        vatId: { type: "string", description: "EU VAT / UID number, e.g. ATU12345678" },
+        acceptedTerms: { type: "boolean" },
+      } } } } },
+      responses: { "200": { description: "Checkout URL" }, "400": { description: "Validation error (terms, company name or VAT ID)" } },
+    },
+  };
+  paths["/api/v1/account/export"] = {
+    get: {
+      operationId: "exportAccount", tags: ["account"],
+      summary: "Export account data, API key metadata, usage and approval records (GDPR Art. 15/20, EU Data Act switching)",
+      description: "Returns the customer's account metadata, metadata of all API keys of the same account (never key hashes), monthly usage counters and Human-in-the-Loop approval records. Available as JSON (default) or CSV. Also available on request by email to support@euromcp.com. Works for revoked or suspended keys as well.",
+      parameters: [{ name: "format", in: "query", required: false, schema: { type: "string", enum: ["json", "csv"], default: "json" } }],
+      responses: {
+        "200": { description: "Export file", content: { "application/json": { schema: { type: "object" } }, "text/csv": { schema: { type: "string" } } } },
+        "400": { description: "Invalid format" }, "401": { description: "Missing/invalid API key" },
+      },
+    },
+  };
+  paths["/api/v1/account"] = {
+    delete: {
+      operationId: "deleteAccount", tags: ["account"],
+      summary: "Delete the account (GDPR Art. 17): approval records, usage counters, API keys; cancels active Stripe subscriptions",
+      description: "Permanently deletes all API keys of the account (same email / Stripe customer), their usage counters and approval records, and cancels any active Stripe subscription. Export your data first via GET /api/v1/account/export. Invoices are retained by Stripe for statutory accounting periods.",
+      responses: { "200": { description: "Account deleted" }, "401": { description: "Missing/invalid API key" }, "502": { description: "Stripe subscription could not be canceled; nothing deleted" } },
+    },
+  };
   for (const op of operations) {
     let schema: Record<string, unknown>;
     try {

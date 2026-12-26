@@ -56,6 +56,7 @@
           <input id="keyEmail" type="email" required autocomplete="email" placeholder="you@company.eu" aria-label="email">
           <button class="btn primary" type="submit" data-i18n="key_btn">Create free key</button>
         </form>
+        <label class="check"><input id="keyTerms" type="checkbox" required> <span id="keyTermsLabel"><span data-i18n="terms_pre">I accept the</span> <a href="/terms" target="_blank" rel="noopener" data-i18n="terms_link">Terms of Service (AGB 2.1)</a> <span data-i18n="terms_and">and the</span> <a href="/avv" target="_blank" rel="noopener" data-i18n="avv_link">Data Processing Agreement (AVV 1.1)</a><span data-i18n="terms_post">, and I have read the</span> <a href="/privacy" target="_blank" rel="noopener" data-i18n="privacy_link">Privacy Policy</a>. <span data-i18n="b2b_note">EuroMCP is intended exclusively for businesses.</span></span></label>
         <div id="keyOut" class="keyout" hidden>
           <p data-i18n="key_created"></p>
           <div class="row"><code id="keyValue"></code><button class="btn small" id="keyCopy" type="button" data-i18n="key_copy">Copy</button></div>
@@ -102,6 +103,15 @@
     <section id="pricing" class="wrap section">
       <h2 data-i18n="price_title">Simple monthly pricing</h2>
       <p data-i18n="price_sub"></p>
+      <div class="panel checkout-details" id="checkoutDetails">
+        <h3 data-i18n="paid_title">Details for paid plans</h3>
+        <div class="formgrid paidgrid">
+          <label><span data-i18n="paid_email">Business email (optional)</span><input id="paidEmail" type="email" autocomplete="email" placeholder="you@company.eu"></label>
+          <label><span data-i18n="paid_company">Company name</span><input id="paidCompany" type="text" autocomplete="organization" maxlength="200" required></label>
+          <label><span data-i18n="paid_vat">VAT ID (UID)</span><input id="paidVat" type="text" maxlength="20" placeholder="ATU12345678" required></label>
+        </div>
+        <label class="check"><input id="paidTerms" type="checkbox" required> <span><span data-i18n="terms_pre">I accept the</span> <a href="/terms" target="_blank" rel="noopener" data-i18n="terms_link">Terms of Service (AGB 2.1)</a> <span data-i18n="terms_and">and the</span> <a href="/avv" target="_blank" rel="noopener" data-i18n="avv_link">Data Processing Agreement (AVV 1.1)</a><span data-i18n="terms_post">, and I have read the</span> <a href="/privacy" target="_blank" rel="noopener" data-i18n="privacy_link">Privacy Policy</a>. <span data-i18n="b2b_note">EuroMCP is intended exclusively for businesses.</span></span></label>
+      </div>
       <div class="grid4 pricing" id="pricingGrid"></div>
       <p class="small" id="stripeNote"></p>
       <p id="checkoutMsg" class="small"></p>
@@ -130,7 +140,7 @@
     </section>
   </main>
 
-  <footer class="wrap footer"><p data-i18n="footer"></p><p class="legal-links"><a href="/impressum">Impressum</a> · <a href="/privacy">Privacy / Datenschutz</a> · <a href="/terms">Terms / AGB</a></p></footer>
+  <footer class="wrap footer"><p data-i18n="footer"></p><p class="legal-links"><a href="/impressum">Impressum</a> · <a href="/privacy">Privacy / Datenschutz</a> · <a href="/terms">Terms / AGB</a> · <a href="/avv">AVV / DPA</a></p></footer>
 
   <script src="/i18n.js"><\/script>
   <script src="/app.js"><\/script>

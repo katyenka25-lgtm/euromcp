@@ -156,7 +156,7 @@ describe("Self-service free keys", () => {
     const bad = await call("/api/v1/keys/free", { method: "POST", body: JSON.stringify({ email: "nope" }) });
     expect(bad.status).toBe(400);
 
-    const r1 = await call("/api/v1/keys/free", { method: "POST", body: JSON.stringify({ email: "Dev@Example.com" }) });
+    const r1 = await call("/api/v1/keys/free", { method: "POST", body: JSON.stringify({ email: "Dev@Example.com", acceptedTerms: true }) });
     expect(r1.status).toBe(201);
     const k1 = await r1.json();
     expect(k1.apiKey).toMatch(/^euai_test_/);
@@ -167,7 +167,7 @@ describe("Self-service free keys", () => {
     const use = await call("/api/v1/vat-iban/validate-iban", { method: "POST", headers: { authorization: "Bearer " + k1.apiKey, "content-type": "application/json" }, body: JSON.stringify({ iban: "AT611904300234573201" }) });
     expect(use.status).toBe(200);
 
-    const r2 = await call("/api/v1/keys/free", { method: "POST", body: JSON.stringify({ email: "dev@example.com" }) });
+    const r2 = await call("/api/v1/keys/free", { method: "POST", body: JSON.stringify({ email: "dev@example.com", acceptedTerms: true }) });
     const k2 = await r2.json();
     expect(k2.rotatedPreviousKeys).toBe(1);
     const old = await call("/api/v1/account/usage", { headers: { authorization: "Bearer " + k1.apiKey } });
@@ -178,7 +178,7 @@ describe("Self-service free keys", () => {
   it("rate limits repeated requests per email", async () => {
     const { call } = makeDeps();
     let last = 0;
-    for (let i = 0; i < 4; i++) last = (await call("/api/v1/keys/free", { method: "POST", body: JSON.stringify({ email: "spam@example.com" }) })).status;
+    for (let i = 0; i < 4; i++) last = (await call("/api/v1/keys/free", { method: "POST", body: JSON.stringify({ email: "spam@example.com", acceptedTerms: true }) })).status;
     expect(last).toBe(429);
   });
 });
@@ -188,7 +188,7 @@ describe("Billing endpoints", () => {
     const { call } = makeDeps();
     const s = await (await call("/api/v1/billing/status")).json();
     expect(s.stripeTestMode).toBe(false);
-    const c = await call("/api/v1/billing/checkout", { method: "POST", body: JSON.stringify({ plan: "pro" }) });
+    const c = await call("/api/v1/billing/checkout", { method: "POST", body: JSON.stringify({ plan: "pro", acceptedTerms: true, companyName: "Test GmbH", vatId: "ATU69317946" }) });
     expect(c.status).toBe(503);
     expect((await c.json()).error.code).toBe("stripe_test_setup_pending");
   });
@@ -196,7 +196,7 @@ describe("Billing endpoints", () => {
   it("refuses live Stripe keys", async () => {
     const store = new InMemoryKeyStore();
     const deps: AppDeps = { store, selfService: { store, stripeSecretKey: "sk_live_not_allowed" } };
-    const c = await handleApp(new Request("http://localhost/api/v1/billing/checkout", { method: "POST", body: JSON.stringify({ plan: "pro" }) }), deps);
+    const c = await handleApp(new Request("http://localhost/api/v1/billing/checkout", { method: "POST", body: JSON.stringify({ plan: "pro", acceptedTerms: true, companyName: "Test GmbH", vatId: "ATU69317946" }) }), deps);
     expect(c.status).toBe(503);
   });
 
@@ -210,13 +210,13 @@ describe("Billing endpoints", () => {
     }) as unknown as typeof fetch;
     const store = new InMemoryKeyStore();
     const deps: AppDeps = { store, selfService: { store, stripeSecretKey: "sk_test_mock", fetchImpl } };
-    const c = await handleApp(new Request("http://localhost/api/v1/billing/checkout", { method: "POST", body: JSON.stringify({ plan: "starter", email: "x@example.com" }) }), deps);
+    const c = await handleApp(new Request("http://localhost/api/v1/billing/checkout", { method: "POST", body: JSON.stringify({ plan: "starter", email: "x@example.com", acceptedTerms: true, companyName: "Test GmbH", vatId: "ATU69317946" }) }), deps);
     expect(c.status).toBe(200);
     const b = await c.json();
     expect(b.url).toContain("checkout.stripe.com");
     expect(calls.some((x) => x.includes("unit_amount=1900"))).toBe(true);
     expect(calls.some((x) => x.includes("mode=subscription") && x.includes("metadata%5Bplan%5D=starter"))).toBe(true);
-    const bad = await handleApp(new Request("http://localhost/api/v1/billing/checkout", { method: "POST", body: JSON.stringify({ plan: "free" }) }), deps);
+    const bad = await handleApp(new Request("http://localhost/api/v1/billing/checkout", { method: "POST", body: JSON.stringify({ plan: "free", acceptedTerms: true, companyName: "Test GmbH", vatId: "ATU69317946" }) }), deps);
     expect(bad.status).toBe(400);
   });
 });

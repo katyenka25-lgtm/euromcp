@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVV / DPA / Adatfeldolgozási szerződés · EuroMCP</title>
+<link rel="canonical" href="https://euromcp.com/dpa">
+<style>
+  :root { --navy:#1a2e5c; --muted:#5b6475; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#1c2333; line-height:1.6; background:#f7f8fb; }
+  header { background:var(--navy); color:#fff; padding:14px 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header a { color:#fff; text-decoration:none; font-weight:600; }
+  .langbtns button { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.5); border-radius:6px; padding:4px 10px; margin-left:4px; cursor:pointer; font-size:.9rem; }
+  .langbtns button[aria-pressed="true"] { background:#fff; color:var(--navy); }
+  main { max-width:820px; margin:0 auto; padding:24px 16px 48px; background:#fff; }
+  h1 { font-size:1.7rem; margin:.2em 0 .4em; color:var(--navy); }
+  h2 { font-size:1.15rem; margin-top:1.6em; color:var(--navy); }
+  .notice { background:#eef3ff; border:1px solid #c9d6f5; padding:10px 14px; border-radius:8px; }
+  .objection { background:#fff8e1; border:2px solid #e0a800; border-left:6px solid #d97706; padding:12px 16px; border-radius:8px; margin:16px 0; }
+  .objection strong { color:#7a4b00; }
+  dl { display:grid; grid-template-columns:minmax(140px, 220px) 1fr; gap:6px 16px; }
+  dt { color:var(--muted); } dd { margin:0; }
+  ul { padding-left:22px; } li { margin:4px 0; }
+  .tablewrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:.93rem; margin:8px 0; }
+  th, td { border:1px solid #d5dbe8; padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:#eef3ff; color:var(--navy); }
+  [data-lang] { display:none; } [data-lang].active { display:block; }
+  footer { max-width:820px; margin:0 auto; padding:16px; color:var(--muted); font-size:.9rem; }
+  footer a { color:var(--navy); margin-right:12px; }
+  @media (max-width:560px) { dl { grid-template-columns:1fr; } dt { margin-top:6px; } }
+</style>
+</head>
+<body>
+<header>
+  <a href="/">← EuroMCP</a>
+  <div class="langbtns" role="group" aria-label="Language / Sprache / Nyelv">
+    <button type="button" data-set="de" aria-pressed="true">DE</button>
+    <button type="button" data-set="en" aria-pressed="false">EN</button>
+    <button type="button" data-set="hu" aria-pressed="false">HU</button>
+  </div>
+</header>
+<main>
+<section data-lang="de" lang="de">
+  <h1>Auftragsverarbeitungsvertrag (AVV) gemäß Art. 28 DSGVO</h1>
+  <p class="notice">Version 1.1, Stand: 26. Dezember 2026. Veröffentlicht unter <a href="https://euromcp.com/dpa">https://euromcp.com/dpa</a>.</p>
+  <h2>1. Parteien und Geltung</h2>
+  <p>1.1 Dieser Vertrag gilt zwischen dem Kunden als Verantwortlichem („Verantwortlicher“) und der REM Rein e.U., Inhaberin Katalin Varga, Langenharterstraße 21, Tür 17, 4300 St. Valentin, Österreich, FN 511566d, als Auftragsverarbeiterin („Auftragsverarbeiterin“).</p>
+  <p>1.2 Er ist Bestandteil der AGB von EuroMCP (<a href="https://euromcp.com/terms">https://euromcp.com/terms</a>) und wird zusammen mit diesen durch aktives Anklicken des Bestätigungsfelds abgeschlossen. Ist der Kunde selbst Auftragsverarbeiter eines Dritten, gilt die Auftragsverarbeiterin als dessen weitere Auftragsverarbeiterin.</p>
+  <p>1.3 Bei Widersprüchen geht dieser Vertrag in Fragen des Datenschutzes den AGB vor.</p>
+  <h2>2. Gegenstand, Dauer, Art und Zweck</h2>
+  <p>2.1 Gegenstand ist die Verarbeitung personenbezogener Daten, die der Verantwortliche über die REST-API oder den MCP-Server übermittelt, zur Erbringung folgender Leistungen: Erstellung und Auslesen von E-Rechnungen und PDFs, Prüfung von UID-Nummern und IBAN, Human-in-the-Loop-Freigaben einschließlich E-Mail-Versand an freigebende Personen und Übermittlung an Callback-URLs, sowie Fristenberechnung.</p>
+  <p>2.2 Art der Verarbeitung: Empfangen, Verarbeiten im Arbeitsspeicher, Erzeugen von Dokumenten, Abfrage beim VIES-Dienst, Versenden, und – nur bei Freigabeanfragen – Speichern und Löschen.</p>
+  <p>2.3 Die Dauer entspricht der Laufzeit des Hauptvertrags zuzüglich der in Punkt 9 genannten Löschfristen.</p>
+  <h2>3. Datenarten und betroffene Personen</h2>
+  <p>3.1 Datenarten: Namen, Anschriften, E-Mail-Adressen, Telefonnummern, UID-Nummern, Bankverbindungen (IBAN), Rechnungs- und Vertragsdaten, Inhalte von Freigabeanfragen und Entscheidungsvermerke sowie sonstige vom Verantwortlichen übermittelte Inhalte.</p>
+  <p>3.2 Betroffene Personen: Kunden, Lieferanten, Geschäftspartner, Beschäftigte und sonstige Kontaktpersonen des Verantwortlichen sowie von ihm bestimmte freigebende Personen.</p>
+  <p>3.3 Der Verantwortliche übermittelt keine besonderen Kategorien personenbezogener Daten (Art. 9 DSGVO) und keine Daten über strafrechtliche Verurteilungen (Art. 10 DSGVO), soweit dies nicht für den konkreten Zweck zwingend erforderlich ist.</p>
+  <h2>4. Weisungen</h2>
+  <p>4.1 Die Auftragsverarbeiterin verarbeitet die Daten nur auf dokumentierte Weisung des Verantwortlichen, auch in Bezug auf Übermittlungen in Drittländer, sofern sie nicht gesetzlich zu einer Verarbeitung verpflichtet ist; in diesem Fall teilt sie dies dem Verantwortlichen vorab mit, soweit gesetzlich zulässig.</p>
+  <p>4.2 Die Weisungen sind durch die AGB, diesen Vertrag, die Dokumentation des Dienstes und die vom Verantwortlichen über die API gesendeten Anfragen und Parameter abschließend festgelegt. Weitere Weisungen erfolgen in Textform an <a href="mailto:privacy@euromcp.com">privacy@euromcp.com</a>.</p>
+  <p>4.3 Hält die Auftragsverarbeiterin eine Weisung für datenschutzwidrig, informiert sie den Verantwortlichen unverzüglich und darf die Ausführung bis zur Bestätigung aussetzen.</p>
+  <h2>5. Vertraulichkeit und Sicherheit</h2>
+  <p>5.1 Die Auftragsverarbeiterin stellt sicher, dass alle zur Verarbeitung befugten Personen zur Vertraulichkeit verpflichtet sind oder einer gesetzlichen Verschwiegenheitspflicht unterliegen.</p>
+  <p>5.2 Die Auftragsverarbeiterin trifft die in Anlage 1 beschriebenen technischen und organisatorischen Maßnahmen nach Art. 32 DSGVO. Sie darf diese an den Stand der Technik anpassen, sofern das Schutzniveau nicht unterschritten wird.</p>
+  <h2>6. Unterauftragsverarbeiter</h2>
+  <p>6.1 Der Verantwortliche erteilt eine allgemeine Genehmigung zum Einsatz von Unterauftragsverarbeitern. Die zum Zeitpunkt des Vertragsschlusses eingesetzten Unterauftragsverarbeiter sind in Anlage 2 aufgeführt und gelten als genehmigt.</p>
+  <p>6.2 Über beabsichtigte Hinzuziehungen oder Ersetzungen informiert die Auftragsverarbeiterin mindestens 30 Tage im Voraus per E-Mail. Der Verantwortliche kann innerhalb dieser Frist aus wichtigem datenschutzrechtlichem Grund widersprechen. Wird keine Einigung erzielt, kann der Verantwortliche den Hauptvertrag zum Zeitpunkt des Wechsels kostenlos kündigen; im Voraus bezahlte Entgelte werden anteilig erstattet.</p>
+  <p>6.3 Die Auftragsverarbeiterin verpflichtet jeden Unterauftragsverarbeiter vertraglich auf Datenschutzpflichten, die den Pflichten dieses Vertrags im Wesentlichen entsprechen, und haftet für dessen Einhaltung nach Art. 28 Abs. 4 DSGVO.</p>
+  <h2>7. Drittlandübermittlungen</h2>
+  <p>Übermittlungen in Länder außerhalb des EWR erfolgen nur unter den Voraussetzungen der Art. 44 ff. DSGVO, insbesondere auf Grundlage des EU-US Data Privacy Framework (Art. 45 DSGVO), soweit der Empfänger zertifiziert ist, und zusätzlich bzw. andernfalls auf Grundlage der Standardvertragsklauseln der Europäischen Kommission (Art. 46 Abs. 2 lit. c DSGVO).</p>
+  <h2>8. Unterstützung des Verantwortlichen</h2>
+  <p>8.1 Die Auftragsverarbeiterin unterstützt den Verantwortlichen mit geeigneten Maßnahmen bei der Beantwortung von Anträgen betroffener Personen (Art. 12–22 DSGVO). Richtet sich eine betroffene Person direkt an sie, leitet sie den Antrag unverzüglich an den Verantwortlichen weiter.</p>
+  <p>8.2 Sie unterstützt den Verantwortlichen bei der Einhaltung der Pflichten nach Art. 32–36 DSGVO (Sicherheit, Meldung von Datenschutzverletzungen, Datenschutz-Folgenabschätzung, vorherige Konsultation) unter Berücksichtigung der ihr zur Verfügung stehenden Informationen.</p>
+  <p>8.3 Verletzungen des Schutzes personenbezogener Daten meldet sie dem Verantwortlichen unverzüglich, möglichst innerhalb von 48 Stunden nach Kenntnis, mit den nach Art. 33 Abs. 3 DSGVO verfügbaren Angaben.</p>
+  <h2>9. Löschung und Rückgabe</h2>
+  <p>9.1 Anfrageinhalte (E-Rechnungen, PDFs, UID-/IBAN-Prüfungen, Fristenberechnungen) werden nur zur Bearbeitung der jeweiligen Anfrage verarbeitet und nicht gespeichert.</p>
+  <p>9.2 Freigabeanfragen werden 12 Monate nach Ablauf ihrer Gültigkeit automatisch gelöscht. Der Verantwortliche kann sie jederzeit vorher über die API exportieren oder löschen.</p>
+  <p>9.3 Nach Ende des Hauptvertrags löscht die Auftragsverarbeiterin alle im Auftrag verarbeiteten Daten binnen 30 Tagen, sofern nicht eine gesetzliche Pflicht zur Speicherung besteht. Vor Vertragsende kann der Verantwortliche die Daten über die API exportieren. Protokoll- und Sicherungsdaten bei Unterauftragsverarbeitern werden nach deren Fristen (höchstens 30 Tage bzw. bei Datenbanksicherungen nach dem Sicherungszyklus des Anbieters) überschrieben.</p>
+  <h2>10. Nachweise und Kontrollen</h2>
+  <p>10.1 Die Auftragsverarbeiterin stellt dem Verantwortlichen auf Anfrage alle Informationen zur Verfügung, die zum Nachweis der Einhaltung dieses Vertrags erforderlich sind, einschließlich der Zertifizierungen und Prüfberichte ihrer Unterauftragsverarbeiter, soweit sie diese weitergeben darf.</p>
+  <p>10.2 Der Verantwortliche oder ein von ihm beauftragter, zur Verschwiegenheit verpflichteter Prüfer kann nach Ankündigung von mindestens 30 Tagen höchstens einmal jährlich Kontrollen durchführen, es sei denn, eine Datenschutzverletzung oder eine behördliche Anordnung erfordert eine weitere Kontrolle. Kontrollen erfolgen vorrangig durch Einsicht in Unterlagen; die Kosten trägt der Verantwortliche.</p>
+  <h2>11. Haftung und Schlussbestimmungen</h2>
+  <p>11.1 Für die Haftung gilt Art. 82 DSGVO. Im Übrigen gelten die Haftungsregeln der AGB.</p>
+  <p>11.2 Es gelten österreichisches Recht und der Gerichtsstand der AGB. Bei Abweichungen zwischen den Sprachfassungen ist die deutsche Fassung maßgeblich.</p>
+  <h2>Anlage 1 – Technische und organisatorische Maßnahmen (Art. 32 DSGVO)</h2>
+  <dl>
+    <dt>Verschlüsselung</dt><dd>Übertragung ausschließlich über HTTPS/TLS; Verschlüsselung gespeicherter Daten durch den Hosting- und Datenbankanbieter.</dd>
+    <dt>Datenminimierung</dt><dd>Anfrageinhalte werden nur im Arbeitsspeicher verarbeitet und nicht gespeichert; Inhalte werden nicht protokolliert.</dd>
+    <dt>Schlüsselschutz</dt><dd>API-Schlüssel werden nur als SHA-256-Hash gespeichert; der Klartext wird einmalig angezeigt bzw. versendet.</dd>
+    <dt>Zugangskontrolle</dt><dd>Zugriff auf Produktivsysteme nur durch die Inhaberin; Zwei-Faktor-Authentifizierung für alle Anbieterkonten (Netlify, Stripe, Resend, World4You); Geheimnisse nur in geschützten Umgebungsvariablen.</dd>
+    <dt>Trennung</dt><dd>Daten verschiedener Kunden werden logisch über den API-Schlüssel getrennt; Vorschau-Deployments greifen nicht auf Produktivdaten zu.</dd>
+    <dt>Verfügbarkeit</dt><dd>redundante Infrastruktur und Sicherungen des Hosting- und Datenbankanbieters; Rate-Limits und Kontingente zum Schutz vor Missbrauch.</dd>
+    <dt>Löschung</dt><dd>automatisierte Löschroutinen für Freigabeanfragen und Rate-Limit-Zähler.</dd>
+    <dt>Organisation</dt><dd>Prüfung der Sicherheitszertifizierungen der Unterauftragsverarbeiter (z. B. SOC 2, ISO 27001); Verfahren zur Meldung von Datenschutzverletzungen; regelmäßige Aktualisierung von Abhängigkeiten.</dd>
+  </dl>
+  <h2>Anlage 2 – Unterauftragsverarbeiter</h2>
+  <div class="tablewrap"><table>
+  <thead><tr><th>Unterauftragsverarbeiter</th><th>Leistung</th><th>Ort der Verarbeitung</th><th>Garantie</th></tr></thead>
+  <tbody>
+    <tr><td>Netlify, Inc., San Francisco, USA</td><td>Hosting, Serverless Functions, Netlify Database</td><td>USA / global</td><td>EU-US DPF, Standardvertragsklauseln</td></tr>
+    <tr><td>Neon, Inc., USA (über Netlify)</td><td>Betrieb der Postgres-Datenbank auf AWS</td><td>USA</td><td>EU-US DPF bzw. Standardvertragsklauseln</td></tr>
+    <tr><td>Plus Five Five, Inc. (Resend), USA</td><td>E-Mail-Versand an freigebende Personen</td><td>Versand EU (Irland), Speicherung USA (30 Tage)</td><td>EU-US DPF, Standardvertragsklauseln</td></tr>
+    <tr><td>World4You Internet Services GmbH, Linz, Österreich</td><td>DNS und E-Mail-Hosting</td><td>Österreich</td><td>EWR</td></tr>
+  </tbody></table></div>
+  <p>Die Europäische Kommission (VIES) ist kein Unterauftragsverarbeiter, sondern eine öffentliche Stelle, an die die zu prüfende UID-Nummer auf Anfrage des Verantwortlichen übermittelt wird.</p>
+</section>
+<section data-lang="en" lang="en">
+  <h1>Data Processing Agreement (DPA) under Art. 28 GDPR</h1>
+  <p class="notice">Version 1.1, 26 December 2026. Published at <a href="https://euromcp.com/dpa">https://euromcp.com/dpa</a>.</p>
+  <h2>1. Parties and applicability</h2>
+  <p>1.1 This agreement applies between the customer as controller (“controller”) and REM Rein e.U., owner Katalin Varga, Langenharterstraße 21, Tür 17, 4300 St. Valentin, Austria, FN 511566d, as processor (“processor”).</p>
+  <p>1.2 It forms part of the EuroMCP terms of service (<a href="https://euromcp.com/terms">https://euromcp.com/terms</a>) and is concluded together with them by actively ticking the confirmation box. If the customer is itself a processor for a third party, the processor acts as its sub-processor.</p>
+  <p>1.3 In case of conflict, this agreement prevails over the terms of service in matters of data protection.</p>
+  <h2>2. Subject matter, duration, nature and purpose</h2>
+  <p>2.1 The subject matter is the processing of personal data transmitted by the controller via the REST API or the MCP server in order to provide the following services: creating and parsing e-invoices and PDFs, validating VAT IDs and IBANs, human-in-the-loop approvals including email delivery to approvers and transmission to callback URLs, and deadline calculation.</p>
+  <p>2.2 Nature of processing: receiving, processing in memory, generating documents, querying the VIES service, sending, and – for approval requests only – storing and deleting.</p>
+  <p>2.3 The duration corresponds to the term of the main contract plus the deletion periods set out in section 9.</p>
+  <h2>3. Types of data and data subjects</h2>
+  <p>3.1 Types of data: names, addresses, email addresses, phone numbers, VAT IDs, bank details (IBAN), invoice and contract data, content of approval requests and decision notes, and other content transmitted by the controller.</p>
+  <p>3.2 Data subjects: customers, suppliers, business partners, employees and other contact persons of the controller, and approvers designated by the controller.</p>
+  <p>3.3 The controller does not transmit special categories of personal data (Art. 9 GDPR) or data relating to criminal convictions (Art. 10 GDPR) unless strictly necessary for the specific purpose.</p>
+  <h2>4. Instructions</h2>
+  <p>4.1 The processor processes the data only on documented instructions from the controller, including with regard to transfers to third countries, unless required to do so by law; in that case it informs the controller in advance, where legally permitted.</p>
+  <p>4.2 The instructions are conclusively set out in the terms of service, this agreement, the service documentation and the requests and parameters sent by the controller via the API. Further instructions are given in text form to <a href="mailto:privacy@euromcp.com">privacy@euromcp.com</a>.</p>
+  <p>4.3 If the processor considers an instruction to infringe data protection law, it informs the controller without delay and may suspend execution until confirmation.</p>
+  <h2>5. Confidentiality and security</h2>
+  <p>5.1 The processor ensures that all persons authorised to process the data are bound by confidentiality or are under a statutory obligation of confidentiality.</p>
+  <p>5.2 The processor implements the technical and organisational measures under Art. 32 GDPR described in Annex 1. It may adapt them to the state of the art, provided the level of protection is not reduced.</p>
+  <h2>6. Sub-processors</h2>
+  <p>6.1 The controller grants general authorisation to engage sub-processors. The sub-processors engaged at the time the contract is concluded are listed in Annex 2 and are deemed approved.</p>
+  <p>6.2 The processor informs the controller by email at least 30 days in advance of any intended addition or replacement. The controller may object within this period on reasonable data-protection grounds. If no agreement is reached, the controller may terminate the main contract free of charge as of the date of the change; prepaid fees are refunded pro rata.</p>
+  <p>6.3 The processor contractually binds each sub-processor to data protection obligations substantially equivalent to those in this agreement and remains liable for their compliance under Art. 28(4) GDPR.</p>
+  <h2>7. Transfers to third countries</h2>
+  <p>Transfers to countries outside the EEA take place only under the conditions of Art. 44 et seq. GDPR, in particular on the basis of the EU-US Data Privacy Framework (Art. 45 GDPR) where the recipient is certified, and additionally or otherwise on the basis of the European Commission’s Standard Contractual Clauses (Art. 46(2)(c) GDPR).</p>
+  <h2>8. Assistance to the controller</h2>
+  <p>8.1 The processor assists the controller with appropriate measures in responding to requests from data subjects (Art. 12–22 GDPR). If a data subject contacts the processor directly, it forwards the request to the controller without delay.</p>
+  <p>8.2 It assists the controller in complying with the obligations under Art. 32–36 GDPR (security, notification of personal data breaches, data protection impact assessment, prior consultation), taking into account the information available to it.</p>
+  <p>8.3 It notifies the controller of personal data breaches without undue delay, where possible within 48 hours of becoming aware, with the information available under Art. 33(3) GDPR.</p>
+  <h2>9. Deletion and return</h2>
+  <p>9.1 Request content (e-invoices, PDFs, VAT ID/IBAN checks, deadline calculations) is processed only to fulfil the respective request and is not stored.</p>
+  <p>9.2 Approval requests are deleted automatically 12 months after their validity expires. The controller may export or delete them via the API at any time before then.</p>
+  <p>9.3 After the main contract ends, the processor deletes all data processed on behalf of the controller within 30 days, unless a statutory retention obligation applies. Before the contract ends, the controller can export the data via the API. Log and backup data at sub-processors is overwritten according to their retention periods (up to 30 days, or for database backups according to the provider’s backup cycle).</p>
+  <h2>10. Evidence and audits</h2>
+  <p>10.1 On request, the processor provides the controller with all information necessary to demonstrate compliance with this agreement, including certifications and audit reports of its sub-processors, to the extent it is permitted to share them.</p>
+  <p>10.2 The controller, or an auditor appointed by it and bound by confidentiality, may carry out audits at most once a year with at least 30 days’ notice, unless a personal data breach or an order of a supervisory authority requires an additional audit. Audits are carried out primarily by reviewing documents; the controller bears the costs.</p>
+  <h2>11. Liability and final provisions</h2>
+  <p>11.1 Liability is governed by Art. 82 GDPR. Otherwise, the liability provisions of the terms of service apply.</p>
+  <p>11.2 Austrian law and the place of jurisdiction set out in the terms of service apply. In case of discrepancies between language versions, the German version prevails.</p>
+  <h2>Annex 1 – Technical and organisational measures (Art. 32 GDPR)</h2>
+  <dl>
+    <dt>Encryption</dt><dd>transmission exclusively via HTTPS/TLS; encryption of stored data by the hosting and database provider.</dd>
+    <dt>Data minimisation</dt><dd>request content is processed in memory only and not stored; content is not logged.</dd>
+    <dt>Key protection</dt><dd>API keys are stored only as SHA-256 hashes; the plaintext is shown or sent once.</dd>
+    <dt>Access control</dt><dd>access to production systems by the owner only; two-factor authentication for all provider accounts (Netlify, Stripe, Resend, World4You); secrets only in protected environment variables.</dd>
+    <dt>Separation</dt><dd>data of different customers is logically separated by API key; preview deployments do not access production data.</dd>
+    <dt>Availability</dt><dd>redundant infrastructure and backups by the hosting and database provider; rate limits and quotas to prevent abuse.</dd>
+    <dt>Deletion</dt><dd>automated deletion jobs for approval requests and rate-limit counters.</dd>
+    <dt>Organisation</dt><dd>review of sub-processors’ security certifications (e.g. SOC 2, ISO 27001); procedure for reporting personal data breaches; regular dependency updates.</dd>
+  </dl>
+  <h2>Annex 2 – Sub-processors</h2>
+  <div class="tablewrap"><table>
+  <thead><tr><th>Sub-processor</th><th>Service</th><th>Place of processing</th><th>Safeguard</th></tr></thead>
+  <tbody>
+    <tr><td>Netlify, Inc., San Francisco, USA</td><td>Hosting, serverless functions, Netlify Database</td><td>USA / global</td><td>EU-US DPF, Standard Contractual Clauses</td></tr>
+    <tr><td>Neon, Inc., USA (via Netlify)</td><td>Operation of the Postgres database on AWS</td><td>USA</td><td>EU-US DPF or Standard Contractual Clauses</td></tr>
+    <tr><td>Plus Five Five, Inc. (Resend), USA</td><td>Email delivery to approvers</td><td>Sending EU (Ireland), storage USA (30 days)</td><td>EU-US DPF, Standard Contractual Clauses</td></tr>
+    <tr><td>World4You Internet Services GmbH, Linz, Austria</td><td>DNS and email hosting</td><td>Austria</td><td>EEA</td></tr>
+  </tbody></table></div>
+  <p>The European Commission (VIES) is not a sub-processor but a public body to which the VAT ID to be checked is transmitted at the controller’s request.</p>
+</section>
+<section data-lang="hu" lang="hu">
+  <h1>Adatfeldolgozási szerződés a GDPR 28. cikke szerint</h1>
+  <p class="notice">1.1-es verzió, 2026. december 26. Közzétéve: <a href="https://euromcp.com/dpa">https://euromcp.com/dpa</a>.</p>
+  <h2>1. Felek és hatály</h2>
+  <p>1.1 E szerződés az ügyfél mint adatkezelő („adatkezelő”) és a REM Rein e.U. (tulajdonos: Varga Katalin, Langenharterstraße 21, Tür 17, 4300 St. Valentin, Ausztria, FN 511566d) mint adatfeldolgozó („adatfeldolgozó”) között jön létre.</p>
+  <p>1.2 Az EuroMCP ÁSZF (<a href="https://euromcp.com/terms">https://euromcp.com/terms</a>) része, és azzal együtt, a megerősítő jelölőnégyzet aktív bejelölésével jön létre. Ha az ügyfél maga is egy harmadik fél adatfeldolgozója, az adatfeldolgozó további adatfeldolgozóként jár el.</p>
+  <p>1.3 Ellentmondás esetén adatvédelmi kérdésekben e szerződés az ÁSZF-fel szemben elsőbbséget élvez.</p>
+  <h2>2. Tárgy, időtartam, jelleg és cél</h2>
+  <p>2.1 Tárgya az adatkezelő által a REST API-n vagy az MCP-szerveren keresztül továbbított személyes adatok kezelése a következő szolgáltatások nyújtásához: e-számlák és PDF-ek készítése és beolvasása, adószámok és IBAN-ok ellenőrzése, emberi jóváhagyások (human-in-the-loop), ideértve a jóváhagyóknak küldött e-maileket és a callback URL-ekre történő továbbítást, valamint határidő-számítás.</p>
+  <p>2.2 Az adatkezelés jellege: fogadás, memóriában történő feldolgozás, dokumentumok előállítása, lekérdezés a VIES-szolgáltatásnál, küldés, és – kizárólag jóváhagyási kéréseknél – tárolás és törlés.</p>
+  <p>2.3 Időtartama megegyezik a fő szerződés időtartamával, a 9. pontban meghatározott törlési határidőkkel kiegészítve.</p>
+  <h2>3. Adatkategóriák és érintettek</h2>
+  <p>3.1 Adatkategóriák: nevek, címek, e-mail-címek, telefonszámok, adószámok, bankszámlaadatok (IBAN), számla- és szerződéses adatok, jóváhagyási kérések tartalma és döntési megjegyzések, valamint az adatkezelő által továbbított egyéb tartalom.</p>
+  <p>3.2 Érintettek: az adatkezelő ügyfelei, beszállítói, üzleti partnerei, munkavállalói és egyéb kapcsolattartói, valamint az általa kijelölt jóváhagyók.</p>
+  <p>3.3 Az adatkezelő nem továbbít különleges kategóriájú személyes adatot (GDPR 9. cikk) és büntetőjogi felelősség megállapítására vonatkozó adatot (GDPR 10. cikk), kivéve, ha az adott célhoz feltétlenül szükséges.</p>
+  <h2>4. Utasítások</h2>
+  <p>4.1 Az adatfeldolgozó az adatokat kizárólag az adatkezelő dokumentált utasításai alapján kezeli, ideértve a harmadik országba történő továbbítást is, kivéve, ha jogszabály kötelezi az adatkezelésre; ebben az esetben erről – ha jogszabály nem tiltja – előzetesen tájékoztatja az adatkezelőt.</p>
+  <p>4.2 Az utasításokat az ÁSZF, e szerződés, a szolgáltatás dokumentációja, valamint az adatkezelő által az API-n keresztül küldött kérések és paraméterek teljes körűen meghatározzák. További utasításokat szöveges formában a <a href="mailto:privacy@euromcp.com">privacy@euromcp.com</a> címre lehet küldeni.</p>
+  <p>4.3 Ha az adatfeldolgozó szerint egy utasítás sérti az adatvédelmi jogszabályokat, erről haladéktalanul tájékoztatja az adatkezelőt, és a végrehajtást a megerősítésig felfüggesztheti.</p>
+  <h2>5. Titoktartás és biztonság</h2>
+  <p>5.1 Az adatfeldolgozó biztosítja, hogy az adatkezelésre jogosult valamennyi személy titoktartási kötelezettséget vállalt, vagy törvényes titoktartási kötelezettség alatt áll.</p>
+  <p>5.2 Az adatfeldolgozó végrehajtja az 1. mellékletben leírt, a GDPR 32. cikke szerinti technikai és szervezési intézkedéseket. Ezeket a technika állásához igazíthatja, feltéve, hogy a védelmi szint nem csökken.</p>
+  <h2>6. További adatfeldolgozók</h2>
+  <p>6.1 Az adatkezelő általános felhatalmazást ad további adatfeldolgozók igénybevételére. A szerződéskötéskor igénybe vett további adatfeldolgozókat a 2. melléklet tartalmazza; ezek jóváhagyottnak minősülnek.</p>
+  <p>6.2 További adatfeldolgozó tervezett bevonásáról vagy cseréjéről az adatfeldolgozó legalább 30 nappal előre e-mailben tájékoztat. Az adatkezelő e határidőn belül megalapozott adatvédelmi okból tiltakozhat. Ha nem jön létre megállapodás, az adatkezelő a fő szerződést a csere időpontjára költségmentesen felmondhatja; az előre megfizetett díjat időarányosan visszatérítjük.</p>
+  <p>6.3 Az adatfeldolgozó minden további adatfeldolgozót szerződésben kötelez az e szerződésben foglaltakkal lényegében egyenértékű adatvédelmi kötelezettségekre, és a GDPR 28. cikk (4) bekezdése szerint felel azok betartásáért.</p>
+  <h2>7. Harmadik országba történő továbbítás</h2>
+  <p>Az EGT-n kívüli országokba történő továbbítás kizárólag a GDPR 44. és következő cikkeiben foglalt feltételekkel történik, különösen az EU–USA adatvédelmi keretrendszer alapján (GDPR 45. cikk), ha a címzett tanúsított, továbbá kiegészítésképpen, illetve ennek hiányában az Európai Bizottság által elfogadott általános adatvédelmi kikötések alapján (GDPR 46. cikk (2) c)).</p>
+  <h2>8. Az adatkezelő támogatása</h2>
+  <p>8.1 Az adatfeldolgozó megfelelő intézkedésekkel segíti az adatkezelőt az érintetti kérelmek megválaszolásában (GDPR 12–22. cikk). Ha egy érintett közvetlenül hozzá fordul, a kérelmet haladéktalanul továbbítja az adatkezelőnek.</p>
+  <p>8.2 A rendelkezésére álló információk figyelembevételével segíti az adatkezelőt a GDPR 32–36. cikke szerinti kötelezettségek (biztonság, adatvédelmi incidensek bejelentése, adatvédelmi hatásvizsgálat, előzetes konzultáció) teljesítésében.</p>
+  <p>8.3 Az adatvédelmi incidenseket indokolatlan késedelem nélkül, lehetőség szerint a tudomásszerzéstől számított 48 órán belül bejelenti az adatkezelőnek, a GDPR 33. cikk (3) bekezdése szerinti rendelkezésre álló adatokkal.</p>
+  <h2>9. Törlés és visszaadás</h2>
+  <p>9.1 A kérések tartalmát (e-számlák, PDF-ek, adószám-/IBAN-ellenőrzések, határidő-számítások) csak az adott kérés teljesítéséhez kezeljük, és nem tároljuk.</p>
+  <p>9.2 A jóváhagyási kéréseket érvényességük lejárta után 12 hónappal automatikusan töröljük. Az adatkezelő ezt megelőzően bármikor exportálhatja vagy törölheti azokat az API-n keresztül.</p>
+  <p>9.3 A fő szerződés megszűnése után az adatfeldolgozó 30 napon belül törli az adatkezelő megbízásából kezelt összes adatot, kivéve, ha jogszabály tárolási kötelezettséget ír elő. A szerződés megszűnése előtt az adatkezelő az adatokat az API-n keresztül exportálhatja. A további adatfeldolgozóknál lévő napló- és mentési adatok azok megőrzési ideje szerint íródnak felül (legfeljebb 30 nap, adatbázis-mentéseknél a szolgáltató mentési ciklusa szerint).</p>
+  <h2>10. Igazolás és ellenőrzés</h2>
+  <p>10.1 Az adatfeldolgozó kérésre az adatkezelő rendelkezésére bocsát minden információt, amely e szerződés betartásának igazolásához szükséges, ideértve a további adatfeldolgozók tanúsítványait és auditjelentéseit is, amennyiben azokat továbbadhatja.</p>
+  <p>10.2 Az adatkezelő vagy az általa megbízott, titoktartásra kötelezett auditor legalább 30 napos előzetes bejelentés után, évente legfeljebb egyszer végezhet ellenőrzést, kivéve, ha adatvédelmi incidens vagy hatósági határozat további ellenőrzést tesz szükségessé. Az ellenőrzés elsősorban dokumentumok áttekintésével történik; költségeit az adatkezelő viseli.</p>
+  <h2>11. Felelősség és záró rendelkezések</h2>
+  <p>11.1 A felelősségre a GDPR 82. cikke irányadó. Egyebekben az ÁSZF felelősségi szabályai alkalmazandók.</p>
+  <p>11.2 Az osztrák jog és az ÁSZF-ben meghatározott illetékességi hely irányadó. A nyelvi változatok eltérése esetén a német változat az irányadó.</p>
+  <h2>1. melléklet – Technikai és szervezési intézkedések (GDPR 32. cikk)</h2>
+  <dl>
+    <dt>Titkosítás</dt><dd>továbbítás kizárólag HTTPS/TLS-en keresztül; a tárolt adatok titkosítását a tárhely- és adatbázis-szolgáltató végzi.</dd>
+    <dt>Adattakarékosság</dt><dd>a kérések tartalmát csak memóriában dolgozzuk fel, nem tároljuk és nem naplózzuk.</dd>
+    <dt>Kulcsvédelem</dt><dd>az API-kulcsokat csak SHA-256 hash-ként tároljuk; a nyílt kulcsot egyszer jelenítjük meg, illetve küldjük el.</dd>
+    <dt>Hozzáférés-szabályozás</dt><dd>az éles rendszerekhez csak a tulajdonos fér hozzá; kétfaktoros hitelesítés minden szolgáltatói fióknál (Netlify, Stripe, Resend, World4You); titkos adatok csak védett környezeti változókban.</dd>
+    <dt>Elkülönítés</dt><dd>a különböző ügyfelek adatai az API-kulcs alapján logikailag elkülönülnek; az előnézeti telepítések nem érik el az éles adatokat.</dd>
+    <dt>Rendelkezésre állás</dt><dd>a tárhely- és adatbázis-szolgáltató redundáns infrastruktúrája és mentései; korlátok és keretek a visszaélések ellen.</dd>
+    <dt>Törlés</dt><dd>automatizált törlési folyamatok a jóváhagyási kérésekre és a korlátszámlálókra.</dd>
+    <dt>Szervezés</dt><dd>a további adatfeldolgozók biztonsági tanúsítványainak (pl. SOC 2, ISO 27001) ellenőrzése; eljárás az adatvédelmi incidensek bejelentésére; a függőségek rendszeres frissítése.</dd>
+  </dl>
+  <h2>2. melléklet – További adatfeldolgozók</h2>
+  <div class="tablewrap"><table>
+  <thead><tr><th>További adatfeldolgozó</th><th>Szolgáltatás</th><th>Adatkezelés helye</th><th>Garancia</th></tr></thead>
+  <tbody>
+    <tr><td>Netlify, Inc., San Francisco, USA</td><td>Tárhely, szerver nélküli funkciók, Netlify Database</td><td>USA / globális</td><td>EU–USA adatvédelmi keretrendszer, általános adatvédelmi kikötések</td></tr>
+    <tr><td>Neon, Inc., USA (a Netlifyn keresztül)</td><td>A Postgres-adatbázis üzemeltetése az AWS-en</td><td>USA</td><td>EU–USA adatvédelmi keretrendszer, illetve általános adatvédelmi kikötések</td></tr>
+    <tr><td>Plus Five Five, Inc. (Resend), USA</td><td>E-mail-küldés a jóváhagyóknak</td><td>Küldés: EU (Írország), tárolás: USA (30 nap)</td><td>EU–USA adatvédelmi keretrendszer, általános adatvédelmi kikötések</td></tr>
+    <tr><td>World4You Internet Services GmbH, Linz, Ausztria</td><td>DNS és e-mail-tárhely</td><td>Ausztria</td><td>EGT</td></tr>
+  </tbody></table></div>
+  <p>Az Európai Bizottság (VIES) nem további adatfeldolgozó, hanem olyan közigazgatási szerv, amelynek az ellenőrizendő adószámot az adatkezelő kérésére továbbítjuk.</p>
+</section>
+</main>
+<footer>
+  <a href="/impressum">Impressum</a><a href="/privacy">Datenschutz / Privacy / Adatvédelem</a><a href="/terms">AGB / Terms / ÁSZF</a><a href="/avv">AVV / DPA</a><a href="/">Home</a>
+</footer>
+<script>
+(function () {
+  var langs = ["de", "en", "hu"];
+  function pick() {
+    var q = new URLSearchParams(location.search).get("lang");
+    if (langs.indexOf(q) >= 0) return q;
+    try { var s = localStorage.getItem("euai_legal_lang"); if (langs.indexOf(s) >= 0) return s; } catch (e) {}
+    var nav = (navigator.languages || [navigator.language || "de"]).map(function (x) { return String(x).slice(0, 2).toLowerCase(); });
+    for (var i = 0; i < nav.length; i++) if (langs.indexOf(nav[i]) >= 0) return nav[i];
+    return "de";
+  }
+  function show(l) {
+    document.querySelectorAll("[data-lang]").forEach(function (el) { el.classList.toggle("active", el.getAttribute("data-lang") === l); });
+    document.querySelectorAll(".langbtns button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.set === l)); });
+    document.documentElement.lang = l;
+    try { localStorage.setItem("euai_legal_lang", l); } catch (e) {}
+  }
+  document.querySelectorAll(".langbtns button").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.set); }); });
+  show(pick());
+})();
+</script>
+</body>
+</html>

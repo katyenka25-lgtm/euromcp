@@ -13,6 +13,11 @@ interface KeyRow {
   stripe_subscription_id: string | null;
   created_at: Date | string;
   updated_at: Date | string;
+  company_name?: string | null;
+  vat_id?: string | null;
+  terms_accepted_at?: Date | string | null;
+  terms_version?: string | null;
+  dpa_version?: string | null;
 }
 
 const iso = (v: Date | string) => (v instanceof Date ? v.toISOString() : new Date(v).toISOString());
@@ -30,17 +35,25 @@ function toRecord(r: KeyRow): ApiKeyRecord {
   if (r.email != null) rec.email = r.email;
   if (r.stripe_customer_id != null) rec.stripeCustomerId = r.stripe_customer_id;
   if (r.stripe_subscription_id != null) rec.stripeSubscriptionId = r.stripe_subscription_id;
+  if (r.company_name != null) rec.companyName = r.company_name;
+  if (r.vat_id != null) rec.vatId = r.vat_id;
+  if (r.terms_accepted_at != null) rec.termsAcceptedAt = iso(r.terms_accepted_at);
+  if (r.terms_version != null) rec.termsVersion = r.terms_version;
+  if (r.dpa_version != null) rec.dpaVersion = r.dpa_version;
   return rec;
 }
 
-const COLS = "id, key_hash, prefix, plan, status, email, stripe_customer_id, stripe_subscription_id, created_at, updated_at";
+const COLS = "id, key_hash, prefix, plan, status, email, stripe_customer_id, stripe_subscription_id, created_at, updated_at, company_name, vat_id, terms_accepted_at, terms_version, dpa_version";
 
 export const SQL = {
   upsertKey:
-    "INSERT INTO api_keys (" + COLS + ") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) " +
+    "INSERT INTO api_keys (" + COLS + ") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) " +
     "ON CONFLICT (id) DO UPDATE SET key_hash = EXCLUDED.key_hash, prefix = EXCLUDED.prefix, plan = EXCLUDED.plan, " +
     "status = EXCLUDED.status, email = EXCLUDED.email, stripe_customer_id = EXCLUDED.stripe_customer_id, " +
-    "stripe_subscription_id = EXCLUDED.stripe_subscription_id, updated_at = EXCLUDED.updated_at",
+    "stripe_subscription_id = EXCLUDED.stripe_subscription_id, updated_at = EXCLUDED.updated_at, " +
+    "company_name = COALESCE(EXCLUDED.company_name, api_keys.company_name), vat_id = COALESCE(EXCLUDED.vat_id, api_keys.vat_id), " +
+    "terms_accepted_at = COALESCE(EXCLUDED.terms_accepted_at, api_keys.terms_accepted_at), " +
+    "terms_version = COALESCE(EXCLUDED.terms_version, api_keys.terms_version), dpa_version = COALESCE(EXCLUDED.dpa_version, api_keys.dpa_version)",
   incrementUsage:
     "INSERT INTO usage_counts (key_id, period, count) VALUES ($1, $2, 1) " +
     "ON CONFLICT (key_id, period) DO UPDATE SET count = usage_counts.count + 1 RETURNING count",
@@ -82,15 +95,17 @@ export class PostgresKeyStore implements KeyStore {
     await this.db.query(SQL.upsertKey, [
       record.id, record.keyHash, record.prefix, record.plan, record.status, record.email ?? null,
       record.stripeCustomerId ?? null, record.stripeSubscriptionId ?? null, record.createdAt, record.updatedAt,
+      record.companyName ?? null, record.vatId ?? null, record.termsAcceptedAt ?? null, record.termsVersion ?? null, record.dpaVersion ?? null,
     ]);
   }
 
   /** Insert a record only if its id is new (used when importing existing Netlify Blobs data). */
   async insertIfMissing(record: ApiKeyRecord): Promise<void> {
     await this.db.query(
-      "INSERT INTO api_keys (" + COLS + ") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT DO NOTHING",
+      "INSERT INTO api_keys (" + COLS + ") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) ON CONFLICT DO NOTHING",
       [record.id, record.keyHash, record.prefix, record.plan, record.status, record.email ?? null,
-        record.stripeCustomerId ?? null, record.stripeSubscriptionId ?? null, record.createdAt, record.updatedAt],
+        record.stripeCustomerId ?? null, record.stripeSubscriptionId ?? null, record.createdAt, record.updatedAt,
+        record.companyName ?? null, record.vatId ?? null, record.termsAcceptedAt ?? null, record.termsVersion ?? null, record.dpaVersion ?? null],
     );
   }
 
@@ -121,5 +136,20 @@ export class PostgresKeyStore implements KeyStore {
   async incrementCounter(bucket: string) {
     const rows = await this.db.query<{ count: number }>(SQL.incrementCounter, [bucket]);
     return Number(rows[0]?.count ?? 0);
+  }
+
+  async listUsage(keyId: string) {
+    const rows = await this.db.query<{ period: string; count: number }>("SELECT period, count FROM usage_counts WHERE key_id = $1 ORDER BY period", [keyId]);
+    return rows.map((r) => ({ keyId, period: r.period, count: Number(r.count) }));
+  }
+
+  async deleteKey(id: string) {
+    await this.db.query("DELETE FROM usage_counts WHERE key_id = $1", [id]);
+    await this.db.query("DELETE FROM api_keys WHERE id = $1", [id]);
+  }
+
+  async deleteCountersBefore(cutoff: Date) {
+    const rows = await this.db.query<{ bucket: string }>("DELETE FROM rate_counters WHERE updated_at < $1 RETURNING bucket", [cutoff.toISOString()]);
+    return rows.length;
   }
 }

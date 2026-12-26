@@ -40,6 +40,17 @@
   to = "/terms.html"
   status = 200
 
+[[redirects]]
+  from = "/avv"
+  to = "/avv.html"
+  status = 200
+
+# The AVV / DPA is published at /dpa in the legal texts; serve the same page (alias, no redirect).
+[[redirects]]
+  from = "/dpa"
+  to = "/avv.html"
+  status = 200
+
 # OpenAPI spec short URL: /openapi.json -> /api/v1/openapi.json
 [[redirects]]
   from = "/openapi.json"

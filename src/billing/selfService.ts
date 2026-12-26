@@ -5,6 +5,7 @@ import { PLANS } from "../auth/plans.js";
 import { authenticate } from "../auth/middleware.js";
 import { createCheckoutSession, createPortalSession, isLiveKey, isTestKey, isUsableKey, parsePaidPlan } from "./stripe.js";
 import { sendApiKeyEmail, type EmailConfig } from "./email.js";
+import { DPA_VERSION, TERMS_VERSION, parseCompanyName, parseVatId, requireAcceptance } from "./legal.js";
 
 export interface SelfServiceDeps {
   store: KeyStore;
@@ -45,6 +46,7 @@ export async function freeKeyHandler(req: Request, deps: SelfServiceDeps): Promi
   const parsed = emailSchema.safeParse(body?.email);
   if (!parsed.success) throw new ApiError(400, "invalid_email", "A valid 'email' is required.");
   const email = parsed.data;
+  requireAcceptance(body);
   const day = new Date().toISOString().slice(0, 10);
 
   if (deps.store.incrementCounter) {
@@ -64,7 +66,10 @@ export async function freeKeyHandler(req: Request, deps: SelfServiceDeps): Promi
     }
   }
 
-  const { record, plaintext } = await issueApiKey(deps.store, { plan: "free", email, mode: deps.keyMode ?? "test" });
+  const { record, plaintext } = await issueApiKey(deps.store, {
+    plan: "free", email, mode: deps.keyMode ?? "test",
+    termsAcceptedAt: new Date().toISOString(), termsVersion: TERMS_VERSION, dpaVersion: DPA_VERSION,
+  });
   const mail = await sendApiKeyEmail(email, plaintext, "free", deps.email ?? {});
   return json({
     apiKey: plaintext,
@@ -88,11 +93,20 @@ export async function checkoutHandler(req: Request, deps: SelfServiceDeps): Prom
     if (!p.success) throw new ApiError(400, "invalid_email", "Invalid email");
     email = p.data;
   }
+  requireAcceptance(body);
+  const companyName = parseCompanyName(body?.companyName);
+  const vatId = parseVatId(body?.vatId);
   if (!stripeReady(deps)) {
     return json({ configured: false, error: { code: "stripe_test_setup_pending", message: "Stripe test-mode Checkout is not configured yet." } }, 503);
   }
   const origin = new URL(req.url).origin;
-  const s = await createCheckoutSession(stripeCfg(deps), { plan, origin, email, priceId: deps.stripePrices?.[plan] });
+  // Reuse an existing Stripe customer for this email, if any, so VAT ID / address updates land on it.
+  let customerId: string | undefined;
+  if (email) customerId = (await deps.store.findByEmail(email)).find((r) => r.stripeCustomerId)?.stripeCustomerId;
+  const s = await createCheckoutSession(stripeCfg(deps), {
+    plan, origin, email, priceId: deps.stripePrices?.[plan], companyName, vatId, customerId,
+    termsAcceptedAt: new Date().toISOString(),
+  });
   return json({ configured: true, id: s.id, url: s.url, plan });
 }
 

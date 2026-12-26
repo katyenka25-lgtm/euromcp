@@ -85,11 +85,25 @@ export async function handleStripeEvent(event: StripeEvent, store: KeyStore, cfg
       const existing = customerId ? await store.findByStripeCustomer(customerId) : [];
       const reusable = existing.find((r) => r.status !== "revoked");
       if (reusable) {
-        const updated = { ...reusable, status: "active" as const, plan, stripeSubscriptionId: subscriptionId ?? reusable.stripeSubscriptionId, updatedAt: new Date().toISOString() };
+        const meta = obj.metadata ?? {};
+        const updated = {
+          ...reusable, status: "active" as const, plan, stripeSubscriptionId: subscriptionId ?? reusable.stripeSubscriptionId, updatedAt: new Date().toISOString(),
+          ...(typeof meta.company_name === "string" ? { companyName: meta.company_name } : {}),
+          ...(typeof meta.vat_id === "string" ? { vatId: meta.vat_id } : {}),
+          ...(typeof meta.terms_accepted_at === "string" ? { termsAcceptedAt: meta.terms_accepted_at, termsVersion: meta.terms_version ?? reusable.termsVersion, dpaVersion: meta.dpa_version ?? reusable.dpaVersion } : {}),
+        };
         await store.save(updated);
         return { action: "updated", keyId: updated.id, plan, detail: "Existing key reactivated" };
       }
-      const { record, plaintext } = await issueApiKey(store, { plan, email, stripeCustomerId: customerId, stripeSubscriptionId: subscriptionId, mode: cfg.keyMode ?? "live" });
+      const meta = obj.metadata ?? {};
+      const { record, plaintext } = await issueApiKey(store, {
+        plan, email, stripeCustomerId: customerId, stripeSubscriptionId: subscriptionId, mode: cfg.keyMode ?? "live",
+        companyName: typeof meta.company_name === "string" ? meta.company_name : undefined,
+        vatId: typeof meta.vat_id === "string" ? meta.vat_id : (obj.customer_details?.tax_ids?.[0]?.value ?? undefined),
+        termsAcceptedAt: typeof meta.terms_accepted_at === "string" ? meta.terms_accepted_at : undefined,
+        termsVersion: typeof meta.terms_version === "string" ? meta.terms_version : undefined,
+        dpaVersion: typeof meta.dpa_version === "string" ? meta.dpa_version : undefined,
+      });
       return { action: "provisioned", keyId: record.id, plan, apiKey: plaintext };
     }
     case "customer.subscription.updated": {

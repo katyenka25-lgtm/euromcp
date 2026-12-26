@@ -11,6 +11,8 @@ import { getApproval, handleApprovalPage, type ApprovalDeps } from "../modules/a
 import { generateEinvoice } from "../modules/einvoice/index.js";
 import type { OperationContext } from "./operations.js";
 import { sendApiKeyEmail } from "../billing/email.js";
+import { deleteAccountHandler, exportAccountHandler } from "../billing/account.js";
+import { maybeRunRetentionCleanup } from "./retention.js";
 
 export interface AppDeps {
   store: KeyStore;
@@ -40,7 +42,15 @@ async function readJson(req: Request): Promise<unknown> {
 export async function handleRest(req: Request, deps: AppDeps): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
+  await maybeRunRetentionCleanup({ store: deps.store, approvals: deps.approvals?.approvals });
   try {
+    if (path === "/api/v1/account/export") {
+      return await exportAccountHandler(req, { store: deps.store, approvals: deps.approvals?.approvals });
+    }
+    if (path === "/api/v1/account") {
+      const ss0 = deps.selfService;
+      return await deleteAccountHandler(req, { store: deps.store, approvals: deps.approvals?.approvals, stripeSecretKey: ss0?.stripeSecretKey, keyMode: ss0?.keyMode, fetchImpl: ss0?.fetchImpl });
+    }
     if (path === "/api/v1/health") {
       return json({ status: "ok", service: "eu-ai-toolkit", version: API_VERSION, time: new Date().toISOString(), operations: operations.map((o) => o.name), locales: LOCALES, storage: deps.storeKind ?? "memory" });
     }

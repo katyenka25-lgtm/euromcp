@@ -54,8 +54,10 @@
     ev.preventDefault();
     var err = document.getElementById("keyErr"); err.hidden = true;
     var btn = keyForm.querySelector("button"); btn.disabled = true;
+    var keyTerms = document.getElementById("keyTerms");
+    if (!keyTerms.checked) { err.textContent = t("terms_required"); err.hidden = false; btn.disabled = false; keyTerms.focus(); return; }
     try {
-      var res = await fetch("/api/v1/keys/free", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: document.getElementById("keyEmail").value }) });
+      var res = await fetch("/api/v1/keys/free", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: document.getElementById("keyEmail").value, acceptedTerms: keyTerms.checked === true }) });
       var data = await res.json();
       if (!res.ok) throw new Error((data.error && data.error.message) || ("HTTP " + res.status));
       document.getElementById("keyValue").textContent = data.apiKey;
@@ -161,7 +163,20 @@
         b.disabled = true;
         var msg = document.getElementById("checkoutMsg");
         try {
-          var res = await fetch("/api/v1/billing/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plan: b.dataset.plan }) });
+          var company = document.getElementById("paidCompany").value.trim();
+          var vat = document.getElementById("paidVat").value.trim();
+          var paidTerms = document.getElementById("paidTerms").checked === true;
+          var paidEmail = document.getElementById("paidEmail").value.trim();
+          if (company.length < 2 || !vat || !paidTerms) {
+            msg.textContent = t("paid_required");
+            msg.classList.add("error");
+            b.disabled = false;
+            document.getElementById("checkoutDetails").scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          var payload = { plan: b.dataset.plan, companyName: company, vatId: vat, acceptedTerms: true };
+          if (paidEmail) payload.email = paidEmail;
+          var res = await fetch("/api/v1/billing/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
           var data = await res.json();
           if (res.ok && data.url) { window.location.href = data.url; return; }
           msg.textContent = (data.error && data.error.message) || ("HTTP " + res.status);

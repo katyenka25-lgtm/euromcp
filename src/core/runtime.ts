@@ -6,6 +6,7 @@ import type { AppDeps } from "./rest.js";
 import { InMemoryApprovalStore, NetlifyBlobsApprovalStore, type ApprovalStore, type ApprovalRecord } from "../modules/approvals/store.js";
 import { PostgresApprovalStore } from "../modules/approvals/postgresStore.js";
 import { pgRunner, type SqlRunner, type StorageBackend } from "./pgClient.js";
+import { ensureLegalSchema } from "./schema.js";
 
 /**
  * Runtime wiring.
@@ -78,6 +79,7 @@ export async function createStore(): Promise<{ store: KeyStore; approvals: Appro
     try {
       const db = await pgRunner(url);
       await db.query("SELECT 1 FROM api_keys LIMIT 1"); // verifies connectivity + migrated schema
+      await ensureLegalSchema(db); // adds legal v2.1 columns if the migration has not run yet
       const store = new PostgresKeyStore(db);
       const approvals = new PostgresApprovalStore(db);
       const blobs = await blobsStore();

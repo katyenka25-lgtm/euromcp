@@ -34,7 +34,7 @@ function encode(params: Record<string, string | number | boolean | undefined>, p
   return out;
 }
 
-export async function stripeRequest(cfg: StripeConfig, method: "GET" | "POST", path: string, params: Record<string, any> = {}): Promise<any> {
+export async function stripeRequest(cfg: StripeConfig, method: "GET" | "POST" | "DELETE", path: string, params: Record<string, any> = {}): Promise<any> {
   if (!cfg.secretKey) throw new ApiError(503, "stripe_not_configured", "Stripe test mode is not configured.");
   if (!isUsableKey(cfg.secretKey, cfg.allowLive)) throw new ApiError(503, "stripe_not_test_mode", "Only Stripe test-mode keys are allowed in this environment.");
   const f = cfg.fetchImpl ?? fetch;
@@ -88,19 +88,48 @@ export async function ensurePrice(cfg: StripeConfig, plan: PaidPlan): Promise<st
   return price.id;
 }
 
-export async function createCheckoutSession(cfg: StripeConfig, opts: { plan: PaidPlan; origin: string; email?: string; priceId?: string }): Promise<{ id: string; url: string }> {
+export interface CheckoutOptions {
+  plan: PaidPlan;
+  origin: string;
+  email?: string;
+  priceId?: string;
+  companyName?: string;
+  vatId?: string;
+  termsAcceptedAt?: string;
+  /** Existing Stripe customer (then customer_update lets Checkout store name/address/VAT ID on it). */
+  customerId?: string;
+}
+
+export async function createCheckoutSession(cfg: StripeConfig, opts: CheckoutOptions): Promise<{ id: string; url: string }> {
   const price = opts.priceId ?? (await ensurePrice(cfg, opts.plan));
-  const session = await stripeRequest(cfg, "POST", "/checkout/sessions", {
+  const params: Record<string, any> = {
     mode: "subscription",
     "line_items[0][price]": price,
     "line_items[0][quantity]": 1,
     success_url: opts.origin + "/?checkout=success&session_id={CHECKOUT_SESSION_ID}",
     cancel_url: opts.origin + "/?checkout=cancelled#pricing",
-    customer_email: opts.email,
     "metadata[plan]": opts.plan,
     "subscription_data[metadata][plan]": opts.plan,
     allow_promotion_codes: true,
-  });
+    // B2B invoicing: collect billing address and EU VAT ID on the Stripe Checkout page.
+    "tax_id_collection[enabled]": true,
+    billing_address_collection: "required",
+  };
+  if (opts.customerId) {
+    params.customer = opts.customerId;
+    params["customer_update[name]"] = "auto";
+    params["customer_update[address]"] = "auto";
+  } else {
+    params.customer_email = opts.email;
+  }
+  if (opts.companyName) params["metadata[company_name]"] = opts.companyName;
+  if (opts.vatId) params["metadata[vat_id]"] = opts.vatId;
+  if (opts.termsAcceptedAt) {
+    params["metadata[terms_accepted_at]"] = opts.termsAcceptedAt;
+    params["metadata[terms_version]"] = "2.1";
+    params["metadata[dpa_version]"] = "1.1";
+  }
+  const session = await stripeRequest(cfg, "POST", "/checkout/sessions", params);
   return { id: session.id, url: session.url };
 }
 

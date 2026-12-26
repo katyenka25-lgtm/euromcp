@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { spawn, type ChildProcess } from "node:child_process";
 
-const PAGES = ["impressum", "privacy", "terms"];
+const PAGES = ["impressum", "privacy", "terms", "avv"];
 
 describe("legal pages", () => {
   for (const p of PAGES) {
@@ -10,13 +10,14 @@ describe("legal pages", () => {
       const html = readFileSync("public/" + p + ".html", "utf8");
       for (const l of ["de", "en", "hu"]) expect(html).toContain('<section data-lang="' + l + '"');
       expect(html).toContain("REM Rein e.U.");
-      expect(html).toContain("katyenka25@gmail.com");
+      expect(html).toMatch(/support@euromcp\.com|privacy@euromcp\.com/);
+      expect(html).not.toContain("katyenka25@gmail.com");
       expect(html).not.toContain("[TODO");
       expect(html).toContain("Langenharterstraße 21, Tür 17, 4300 St. Valentin");
       expect(html).toContain("EuroMCP");
       expect(html).not.toContain("EU AI Eszköztár");
       expect(html).not.toContain("Bendikstra");
-      expect(html).toContain('rel="canonical" href="https://euromcp.com/' + p + '"');
+      expect(html).toContain('rel="canonical" href="https://euromcp.com/' + (p === "avv" ? "dpa" : p) + '"');
       for (const q of PAGES) expect(html).toContain('href="/' + q + '"');
     });
   }
@@ -47,7 +48,7 @@ describe("legal pages", () => {
       expect(ok).toBe(true);
       const health = await (await fetch("http://localhost:" + port + "/api/v1/health")).json();
       expect(health.storage).toBe("memory");
-      for (const q of PAGES) {
+      for (const q of [...PAGES, "dpa"]) {
         for (const suffix of ["", ".html", "/"]) {
           const r = await fetch("http://localhost:" + port + "/" + q + suffix);
           expect(r.status, q + suffix).toBe(200);
@@ -106,5 +107,37 @@ describe("branding and distribution kit", () => {
     for (const f of ["distribution/smithery/smithery.yaml", "distribution/rapidapi/README.md", "distribution/apify/README.md"]) {
       expect(readFileSync(f, "utf8")).toContain("EuroMCP");
     }
+  });
+});
+
+describe("legal v2.1 content", () => {
+  it("terms are version 2.1 with Data Act switching, EUR 500 minimum and prevailing German clause", () => {
+    const html = readFileSync("public/terms.html", "utf8");
+    for (const v of ["Version 2.1", "2023/2854", "EUR 500", "mindestens jedoch auf EUR 500", "9.4", "10.4", "18.2"]) expect(html, v).toContain(v);
+    expect(html).toContain("https://euromcp.com/dpa");
+  });
+  it("privacy 2.1 highlights the Art. 21 right to object in DE/EN/HU", () => {
+    const html = readFileSync("public/privacy.html", "utf8");
+    expect(html).toContain("Version 2.1");
+    expect(html.split('class="objection"').length - 1).toBe(3);
+    for (const v of ["Widerspruchsrecht (Art. 21 DSGVO)", "Right to object (Art. 21 GDPR)", "Tiltakozási jog (GDPR 21. cikk)"]) expect(html).toContain(v);
+  });
+  it("AVV 1.1 is published with sub-processor table", () => {
+    const html = readFileSync("public/avv.html", "utf8");
+    expect(html).toContain("Version 1.1");
+    expect(html).toContain("Neon, Inc.");
+    expect(html.split("<table>").length - 1).toBe(3);
+  });
+  it("signup and checkout forms require legal acceptance and B2B details", () => {
+    const html = readFileSync("public/index.html", "utf8");
+    expect(html).toContain('id="keyTerms" type="checkbox" required');
+    expect(html).toContain('id="paidTerms" type="checkbox" required');
+    expect(html).toContain('id="paidCompany"');
+    expect(html).toContain('id="paidVat"');
+    expect(html).not.toMatch(/id="(keyTerms|paidTerms)"[^>]*checked/);
+    const js = readFileSync("public/app.js", "utf8");
+    expect(js).toContain("acceptedTerms");
+    expect(js).toContain("companyName");
+    expect(js).toContain("vatId");
   });
 });
