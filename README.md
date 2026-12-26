@@ -74,6 +74,8 @@ EuroMCP is listed on Glama:
 - Remote connector: [EuroMCP MCP connector](https://glama.ai/mcp/connectors/com.euromcp/euromcp).
 
 [![EuroMCP MCP server](https://glama.ai/mcp/servers/katyenka25-lgtm/euromcp/badges/score.svg)](https://glama.ai/mcp/servers/katyenka25-lgtm/euromcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-katyenka25-lgtm-euromcp-ae2a54b4/badge.svg)](https://www.tensorblock.co/mcp/servers/github-katyenka25-lgtm-euromcp-ae2a54b4)
+
 
 ## Architecture
 
