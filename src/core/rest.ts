@@ -13,6 +13,7 @@ import type { OperationContext } from "./operations.js";
 import { sendApiKeyEmail } from "../billing/email.js";
 import { deleteAccountHandler, exportAccountHandler } from "../billing/account.js";
 import { maybeRunRetentionCleanup } from "./retention.js";
+import { handlePageview } from "./analytics.js";
 
 export interface AppDeps {
   store: KeyStore;
@@ -54,6 +55,8 @@ export async function handleRest(req: Request, deps: AppDeps): Promise<Response>
     if (path === "/api/v1/health") {
       return json({ status: "ok", service: "eu-ai-toolkit", version: API_VERSION, time: new Date().toISOString(), operations: operations.map((o) => o.name), locales: LOCALES, storage: deps.storeKind ?? "memory" });
     }
+    // Public, cookie-free first-party page-view counter (no API key, no quota, always 204).
+    if (path === "/api/v1/analytics/pageview") return await handlePageview(req);
     if (path === "/api/v1/openapi.json") {
       return json(buildOpenApi(url.origin));
     }
