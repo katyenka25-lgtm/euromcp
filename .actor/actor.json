@@ -2,7 +2,7 @@
   "actorSpecification": 1,
   "name": "euromcp",
   "title": "EuroMCP — EU/DACH B2B & Compliance MCP Server",
-  "description": "EU/DACH B2B business & compliance MCP server with 15 tools: ZUGFeRD / Factur-X / ebInterface e-invoicing, VIES VAT & IBAN validation, PDF/quote/certificate generation, Human-in-the-Loop approval gates, and EU/DACH business day & notice-period calculators.",
+  "description": "EU/DACH B2B business & compliance MCP server with 22 tools: ZUGFeRD / Factur-X / ebInterface e-invoicing, VIES VAT & IBAN validation, PDF generation, Human-in-the-Loop approvals, business days, SEPA QR, ECB/VAT, GDPR anonymizer, email validation, webpage cleaning and invoice extraction.",
   "version": "1.0",
   "usesStandbyMode": true,
   "webServerMcpPath": "/mcp",

@@ -14,6 +14,7 @@ import { sendApiKeyEmail } from "../billing/email.js";
 import { deleteAccountHandler, exportAccountHandler } from "../billing/account.js";
 import { maybeRunRetentionCleanup } from "./retention.js";
 import { handlePageview } from "./analytics.js";
+import { handleDemo } from "./demo.js";
 
 export interface AppDeps {
   store: KeyStore;
@@ -57,6 +58,8 @@ export async function handleRest(req: Request, deps: AppDeps): Promise<Response>
     }
     // Public, cookie-free first-party page-view counter (no API key, no quota, always 204).
     if (path === "/api/v1/analytics/pageview") return await handlePageview(req);
+    // Keyless demo for a few cheap, safe tools (hashed daily visitor limit; REST/MCP auth unchanged).
+    if (path === "/api/v1/demo") return await handleDemo(req, { store: deps.store });
     if (path === "/api/v1/openapi.json") {
       return json(buildOpenApi(url.origin));
     }

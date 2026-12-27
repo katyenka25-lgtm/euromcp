@@ -1,13 +1,13 @@
 # EU AI Eszköztár – Netlify config (deploy-ready for Phase 2; NOT deployed in Phase 1)
 [build]
-  command = "npm run typecheck"
+  command = "npm run build"
   publish = "public"
   functions = "netlify/functions"
 
 [functions]
   node_bundler = "esbuild"
   # Fonts are read from disk at runtime -> must be bundled with the functions
-  included_files = ["assets/fonts/*.ttf"]
+  included_files = ["assets/fonts/*.ttf", "public/index.html", "public/i18n.js"]
 
 [dev]
   port = 8888
@@ -50,6 +50,9 @@
   from = "/dpa"
   to = "/avv.html"
   status = 200
+
+# Crawlable language and tool pages are served by netlify/functions/site.mts
+# ( /robots.txt, /sitemap.xml, /{lang}/, /{lang}/tools, /{lang}/tools/{slug} ).
 
 # OpenAPI spec short URL: /openapi.json -> /api/v1/openapi.json
 [[redirects]]

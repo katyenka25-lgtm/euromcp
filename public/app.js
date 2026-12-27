@@ -8,7 +8,13 @@
   var I18N = window.I18N;
   var lang = "en";
 
+  function pathLang() {
+    var m = /^\/([a-z]{2})(?:\/|$)/.exec(location.pathname);
+    return m && I18N[m[1]] ? m[1] : null;
+  }
   function detectLang() {
+    var fromPath = pathLang();
+    if (fromPath) return fromPath;
     try { var s = localStorage.getItem("euai_lang"); if (s && I18N[s]) return s; } catch (e) {}
     var nav = (navigator.languages || [navigator.language || "en"]);
     for (var i = 0; i < nav.length; i++) { var c = String(nav[i]).slice(0, 2).toLowerCase(); if (I18N[c]) return c; }
@@ -23,8 +29,14 @@
     document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
     var ls = document.getElementById("langSelect"); if (ls) ls.value = lang;
     var tl = document.getElementById("tryLang"); if (tl) tl.value = lang;
+    document.title = (t("hero_title") || "EuroMCP") + " · EuroMCP";
     renderPricing();
-    fillSample();
+    fillSample(true);
+    document.querySelectorAll('a[href*="/tools"]').forEach(function (a) {
+      var href = a.getAttribute("href") || "";
+      a.setAttribute("href", href.replace(/^\/[a-z]{2}\/tools/, "/" + lang + "/tools"));
+    });
+    refreshInstall();
   }
 
   var langSelect = document.getElementById("langSelect");
@@ -32,7 +44,14 @@
     var o = document.createElement("option"); o.value = p[0]; o.textContent = langLabel(p); o.lang = p[0];
     langSelect.appendChild(o);
   });
-  langSelect.addEventListener("change", function () { applyLang(langSelect.value); });
+  langSelect.addEventListener("change", function () {
+    var next = langSelect.value;
+    try { localStorage.setItem("euai_lang", next); } catch (e) {}
+    applyLang(next);
+    if (location.pathname === "/" || /^\/[a-z]{2}\/?$/.test(location.pathname)) {
+      try { history.replaceState(null, "", "/" + next + "/" + location.hash); } catch (e) {}
+    }
+  });
   var tryLangSel = document.getElementById("tryLang");
   LANGS.forEach(function (p) {
     var o = document.createElement("option"); o.value = p[0]; o.textContent = langLabel(p); o.lang = p[0];
@@ -69,6 +88,7 @@
   });
   document.getElementById("keyCopy").addEventListener("click", function (e) { copyText(document.getElementById("keyValue").textContent, e.currentTarget); });
   try { var saved = localStorage.getItem("euai_key"); if (saved) document.getElementById("tryKey").value = saved; } catch (e) {}
+  document.getElementById("tryKey").addEventListener("input", function () { refreshInstall(); });
 
   // ---------- try it live
   var SAMPLES = {
@@ -93,13 +113,25 @@
     var AS = {"en": "The AI agent wants to pay 645.75 EUR to the supplier. Please review and approve or reject.", "de": "Der KI-Agent möchte 645,75 EUR an den Lieferanten zahlen. Bitte prüfen und genehmigen oder ablehnen.", "hu": "Az AI-ügynök 645,75 EUR-t szeretne kifizetni a szállítónak. Kérjük, ellenőrizze, majd hagyja jóvá vagy utasítsa el.", "fr": "L'agent IA souhaite payer 645,75 EUR au fournisseur. Veuillez vérifier puis approuver ou refuser.", "it": "L'agente IA vuole pagare 645,75 EUR al fornitore. Controlla e approva o rifiuta.", "es": "El agente de IA quiere pagar 645,75 EUR al proveedor. Revisa y aprueba o rechaza.", "ro": "Agentul AI dorește să plătească 645,75 EUR furnizorului. Vă rugăm să verificați și să aprobați sau să respingeți."};
     SAMPLES.approval = { path: "/api/v1/approvals/create", body: function (l) { return { title: AT[l] || AT.en, summary: AS[l] || AS.en, details: { amount: "645.75 EUR", recipient: "Müller & Söhne Größe GmbH", iban: "AT61 1904 3002 3457 3201", invoice: "RE-2026-0042" }, locale: l, expiresInMinutes: 1440 }; } };
     SAMPLES.approvalGet = { path: "/api/v1/approvals/get", body: function () { return { id: lastApprovalId || "apr_..." }; } };
+    SAMPLES.email = { path: "/api/v1/email/validate", demo: "validate_email", body: function () { return { email: "office@example.com", checkDns: true }; } };
+    SAMPLES.vatcalc = { path: "/api/v1/eu-vat-calc", demo: "calculate_eu_vat", body: function () { return { amount: 100, sellerCountry: "AT", buyerCountry: "DE", customerType: "B2B", buyerVatId: "DE123456789" }; } };
+    SAMPLES.holiday = { path: "/api/v1/deadlines/holidays", demo: "list_holidays", body: function () { return { country: "AT", year: 2026, region: "W" }; } };
+    SAMPLES.webpage = { path: "/api/v1/web/clean", body: function () { return { html: "<html lang='en'><head><title>Demo</title></head><body><nav>Menu</nav><main><h1>Hello</h1><p>Clean main content for agents.</p></main><footer>Footer</footer></body></html>", format: "markdown" }; } };
+    SAMPLES.invoice = { path: "/api/v1/invoice/extract", body: function () { return { text: "Invoice number: RE-2026-0042\nInvoice date: 2026-12-23\nVAT ID: ATU12345678\nIBAN: AT61 1904 3002 3457 3201\nNet: 100.00\nVAT 20%: 20.00\nGross: 120.00 EUR" }; } };
+    SAMPLES.iban.demo = "validate_iban";
+    SAMPLES.vat.demo = "validate_vat";
 
   var lastInvoice = null;
   var lastApprovalId = null;
-  function fillSample() {
+  var lastSample = "";
+  function fillSample(keepEdited) {
     var tool = document.getElementById("tryTool").value;
     var l = document.getElementById("tryLang").value || lang;
-    document.getElementById("tryBody").value = JSON.stringify(SAMPLES[tool].body(l), null, 2);
+    var next = JSON.stringify(SAMPLES[tool].body(l), null, 2);
+    var box = document.getElementById("tryBody");
+    if (keepEdited && box.value && lastSample && box.value !== lastSample) return;
+    box.value = next;
+    lastSample = next;
   }
   document.getElementById("tryTool").addEventListener("change", fillSample);
   document.getElementById("tryLang").addEventListener("change", fillSample);
@@ -114,7 +146,13 @@
     try { body = JSON.parse(document.getElementById("tryBody").value); } catch (e) { out.textContent = t("err") + ": invalid JSON"; return; }
     out.textContent = t("loading");
     try {
-      var res = await fetch(SAMPLES[tool].path, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + key }, body: JSON.stringify(body) });
+      var sample = SAMPLES[tool];
+      var res;
+      if (!key && sample.demo) {
+        res = await fetch("/api/v1/demo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tool: sample.demo, input: body }) });
+      } else {
+        res = await fetch(sample.path, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + key }, body: JSON.stringify(body) });
+      }
       var data = await res.json();
       out.textContent = "HTTP " + res.status + "\n" + JSON.stringify(data, null, 2);
       if (res.ok && (tool === "zugferd" || tool === "ebi")) lastInvoice = data;
@@ -197,8 +235,49 @@
   document.getElementById("curlCode").textContent =
     'curl -X POST ' + origin + '/api/v1/vat-iban/validate-iban \\\n  -H "Authorization: Bearer $EUAI_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"iban":"AT61 1904 3002 3457 3201"}\'\n\n' +
     'curl -X POST ' + origin + '/api/v1/deadlines/notice-period \\\n  -H "Authorization: Bearer $EUAI_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"rule":"de_bgb_622_employee","noticeDate":"2026-02-10","locale":"de"}\'';
-  document.getElementById("mcpCode").textContent = JSON.stringify({ mcpServers: { "eu-ai-toolkit": { url: origin + "/mcp", headers: { Authorization: "Bearer YOUR_API_KEY" } } } }, null, 2) +
-    "\n\n# Claude Code\nclaude mcp add --transport http eu-ai-toolkit " + origin + '/mcp --header "Authorization: Bearer YOUR_API_KEY"';
+  function currentApiKey() {
+    var typed = (document.getElementById("tryKey") && document.getElementById("tryKey").value.trim()) || "";
+    if (typed) return typed;
+    var shown = document.getElementById("keyValue") && document.getElementById("keyValue").textContent.trim();
+    return shown || "";
+  }
+  function refreshInstall() {
+    var key = currentApiKey() || "YOUR_API_KEY";
+    var mcpUrl = origin + "/mcp";
+    var cursorCfg = { url: mcpUrl, headers: { Authorization: "Bearer " + key } };
+    var vscodeCfg = { name: "euromcp", type: "http", url: mcpUrl, headers: { Authorization: "Bearer " + key } };
+    var cursorEl = document.getElementById("cursorSnippet");
+    var vscodeEl = document.getElementById("vscodeSnippet");
+    var claudeEl = document.getElementById("claudeSnippet");
+    if (cursorEl) cursorEl.textContent = JSON.stringify({ mcpServers: { euromcp: cursorCfg } }, null, 2);
+    if (vscodeEl) vscodeEl.textContent = JSON.stringify({ servers: { euromcp: { type: "http", url: mcpUrl, headers: { Authorization: "Bearer " + key } } } }, null, 2);
+    if (claudeEl) claudeEl.textContent = 'claude mcp add --transport http euromcp ' + mcpUrl + ' --header "Authorization: Bearer ' + key + '"';
+    var cursorBtn = document.getElementById("installCursor");
+    var vscodeBtn = document.getElementById("installVscode");
+    var realKey = currentApiKey();
+    var placeholderCfg = { url: mcpUrl, headers: { Authorization: "Bearer YOUR_API_KEY" } };
+    if (cursorBtn) {
+      if (realKey) {
+        var b64 = btoa(JSON.stringify(cursorCfg));
+        cursorBtn.href = "cursor://anysphere.cursor-deeplink/mcp/install?name=euromcp&config=" + encodeURIComponent(b64);
+      } else {
+        cursorBtn.href = "https://cursor.com/install-mcp?name=euromcp&config=" + encodeURIComponent(btoa(JSON.stringify(placeholderCfg)));
+      }
+      cursorBtn.textContent = t("install_cursor");
+    }
+    if (vscodeBtn) {
+      if (realKey) {
+        vscodeBtn.href = "vscode:mcp/install?" + encodeURIComponent(JSON.stringify(vscodeCfg));
+      } else {
+        vscodeBtn.href = "https://vscode.dev/redirect/mcp/install?name=euromcp&config=" + encodeURIComponent(JSON.stringify({ type: "http", url: mcpUrl, headers: { Authorization: "Bearer YOUR_API_KEY" } }));
+      }
+      vscodeBtn.textContent = t("install_vscode");
+    }
+    var mcpCode = document.getElementById("mcpCode");
+    if (mcpCode) mcpCode.textContent = JSON.stringify({ mcpServers: { euromcp: cursorCfg } }, null, 2) +
+      "\n\n# Claude Code\nclaude mcp add --transport http euromcp " + mcpUrl + ' --header "Authorization: Bearer ' + key + '"';
+  }
+  refreshInstall();
   document.getElementById("n8nCode").textContent = "HTTP Request node\n  Method: POST\n  URL: " + origin + "/api/v1/deadlines/add-business-days\n  Header: Authorization = Bearer YOUR_API_KEY\n  Body (JSON): { \"startDate\": \"2026-12-23\", \"businessDays\": 5, \"country\": \"AT\", \"region\": \"W\" }\n\nMCP Client node\n  Endpoint: " + origin + "/mcp\n  Header: Authorization = Bearer YOUR_API_KEY";
 
   applyLang(detectLang());

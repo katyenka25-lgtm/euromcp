@@ -32,14 +32,24 @@ async function main() {
       headers,
       body: req.method === "GET" || req.method === "HEAD" ? undefined : body,
     });
-    // Static legal pages (on Netlify these are served from public/ via redirects).
-    const pathname = new URL(url).pathname.replace(/\/$/, "");
-    const legal = pathname.replace(/\.html$/, "");
-    if (["/impressum", "/privacy", "/terms", "/avv", "/dpa"].includes(legal) && (req.method === "GET" || req.method === "HEAD")) {
-      const file = fileURLToPath(new URL("../../public" + (legal === "/dpa" ? "/avv" : legal) + ".html", import.meta.url));
+    const pathname = new URL(url).pathname.replace(/\/+$/, "") || "/";
+    const publicRoot = fileURLToPath(new URL("../../public/", import.meta.url));
+    const staticMap: Record<string, string> = {
+      "/": "index.html", "/index.html": "index.html",
+      "/impressum": "impressum.html", "/impressum.html": "impressum.html",
+      "/privacy": "privacy.html", "/privacy.html": "privacy.html",
+      "/terms": "terms.html", "/terms.html": "terms.html",
+      "/avv": "avv.html", "/avv.html": "avv.html", "/dpa": "avv.html", "/dpa.html": "avv.html",
+      "/styles.css": "styles.css", "/app.js": "app.js", "/i18n.js": "i18n.js", "/beacon.js": "beacon.js",
+      "/llms.txt": "llms.txt", "/og.png": "og.png",
+    };
+    const types: Record<string, string> = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".png": "image/png" };
+    if ((req.method === "GET" || req.method === "HEAD") && staticMap[pathname]) {
+      const file = publicRoot + staticMap[pathname];
+      const ext = file.slice(file.lastIndexOf("."));
       res.statusCode = 200;
-      res.setHeader("content-type", "text/html; charset=utf-8");
-      res.end(await readFile(file));
+      res.setHeader("content-type", types[ext] ?? "application/octet-stream");
+      res.end(req.method === "HEAD" ? undefined : await readFile(file));
       return;
     }
     const response = await handleApp(request, deps);

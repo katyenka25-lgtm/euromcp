@@ -5,7 +5,7 @@ Canonical site: https://euromcp.com (paths below are relative to https://euromcp
 > EU/DACH business tools for AI agents: e-invoice generation & parsing (ZUGFeRD 2.x / Factur-X PDF + XML, Austrian ebInterface 6.1),
 > VAT (VIES/UID) & IBAN validation, template PDF generation (quotes, certificates, documents), Human-in-the-Loop approvals,
 > a business-day / holiday / notice-period engine, EPC/SEPA payment QR codes, official ECB exchange rates & EU VAT / reverse-charge calculator,
-> and a GDPR/PII anonymizer — in all 24 official EU languages: bg, cs, da, de, el, en, es, et, fi, fr, ga, hr, hu, it, lt, lv, mt, nl, pl, pt, ro, sk, sl, sv.
+> a GDPR/PII anonymizer, an email/domain validator, an AI-friendly webpage cleaner and an invoice/document-to-JSON extractor — in all 24 official EU languages: bg, cs, da, de, el, en, es, et, fi, fr, ga, hr, hu, it, lt, lv, mt, nl, pl, pt, ro, sk, sl, sv.
 
 ## Endpoints
 
@@ -15,6 +15,9 @@ Canonical site: https://euromcp.com (paths below are relative to https://euromcp
 - Health: /api/v1/health
 - Free API key (self-service): POST /api/v1/keys/free  body: {"email":"you@example.com"}
 - Public approval page (no API key, protected by unguessable token): GET/POST /approve/<token>
+- Keyless demo (no API key; 20 calls/visitor/day, 2000/day global): GET/POST /api/v1/demo
+- Tool documentation pages: /en/tools and /{lang}/tools/{slug} (24 languages)
+- robots.txt / sitemap.xml
 
 Authentication: header "Authorization: Bearer <API_KEY>" (MCP also accepts ?api_key=).
 
@@ -56,6 +59,15 @@ Module 7 (v2) – ECB exchange rates & EU VAT / reverse-charge calculator
 Module 8 (v2) – GDPR / PII anonymizer
 - /api/v1/gdpr/anonymize — {"text": "...", "mode": "redact|mask|pseudonymize", "entityTypes": ["EMAIL", "IBAN"], "includeMapping": false, "salt": "..."} -> anonymizedText, summary counts, entities, optional mapping.
 
+Module 9 – Email & domain validator
+- /api/v1/email/validate — {"email": "office@example.com", "checkDns": true} or {"domain": "example.com"}; syntax, MX/DNS, disposable list, role-address, typo hints. No SMTP.
+
+Module 10 – AI-friendly webpage cleaner
+- /api/v1/web/clean — {"url": "https://example.com/page"} or {"html": "<main>...</main>"}; returns markdown, text, title, description. SSRF protections, 8 s timeout, 1.5 MB limit.
+
+Module 11 – Invoice / document to JSON
+- /api/v1/invoice/extract — {"text": "..."} or {"pdfBase64": "..."} or {"xml": "..."}; parties, VAT IDs, IBAN, invoice number, dates, totals, currency, VAT breakdown, confidence and warnings. Reuses the e-invoice parser when XML is present. No OCR.
+
 Account
 - GET /api/v1/account/usage — plan and remaining monthly quota
 
@@ -66,7 +78,8 @@ VAT categories for e-invoices (EN 16931): S standard (20/19/10/7 %), AE reverse 
 
 generate_einvoice, parse_einvoice, validate_iban, validate_vat, generate_pdf, create_approval, get_approval, list_approvals, cancel_approval,
 list_holidays, is_business_day, add_business_days, business_days_between, calculate_notice_period, get_usage,
-generate_sepa_qr, get_ecb_exchange_rates, calculate_eu_vat, anonymize_pii
+generate_sepa_qr, get_ecb_exchange_rates, calculate_eu_vat, anonymize_pii,
+validate_email, clean_webpage, extract_invoice
 
 ## Plans (monthly)
 
