@@ -1,4 +1,5 @@
 import type { Locale } from "../core/locales.js";
+import { REST_I18N } from "./i18nRest.js";
 
 type TitleMap = Record<string, string>;
 
@@ -123,6 +124,7 @@ const RO: TitleMap = {
 };
 
 const BY_LOCALE: Partial<Record<Locale, TitleMap>> = { en: EN, de: DE, hu: HU, fr: FR, it: IT, es: ES, ro: RO };
+for (const [locale, pack] of Object.entries(REST_I18N)) BY_LOCALE[locale as Locale] = { ...EN, ...pack!.titles };
 
 export function pageTitle(locale: Locale, key: string): string {
   return BY_LOCALE[locale]?.[key] ?? EN[key] ?? key;

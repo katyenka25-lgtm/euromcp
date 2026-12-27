@@ -58,10 +58,15 @@ describe("webpage cleaner + SSRF", () => {
     expect(isPrivateIp("192.168.1.1")).toBe(true);
     expect(isPrivateIp("169.254.169.254")).toBe(true);
     expect(isPrivateIp("::1")).toBe(true);
+    expect(isPrivateIp("64:ff9b::192.0.2.1")).toBe(true);
+    expect(isPrivateIp("2002:c000:0201::1")).toBe(true);
+    expect(isPrivateIp("ff02::1")).toBe(true);
+    expect(isPrivateIp("224.0.0.1")).toBe(true);
     expect((await assertPublicHttpUrl("http://127.0.0.1/")).ok).toBe(false);
     expect((await assertPublicHttpUrl("http://localhost/x")).ok).toBe(false);
     expect((await assertPublicHttpUrl("https://169.254.169.254/latest")).ok).toBe(false);
     expect((await assertPublicHttpUrl("file:///etc/passwd")).ok).toBe(false);
+    expect((await assertPublicHttpUrl("https://example.com:8443/")).ok).toBe(false);
     await expect(cleanWebpage({ url: "http://127.0.0.1/" }, { skipDns: true })).rejects.toMatchObject({ code: "ssrf_blocked" });
   });
 
@@ -71,6 +76,8 @@ describe("webpage cleaner + SSRF", () => {
       return new Response("ok", { status: 200, headers: { "content-type": "text/html" } });
     }) as any;
     await expect(cleanWebpage({ url: "https://example.com/start" }, { fetchImpl, skipDns: true })).rejects.toMatchObject({ code: "ssrf_blocked" });
+    const bin = (async () => new Response("MZ", { status: 200, headers: { "content-type": "application/octet-stream" } })) as any;
+    await expect(cleanWebpage({ url: "https://example.com/file.bin" }, { fetchImpl: bin, skipDns: true })).rejects.toMatchObject({ code: "unsupported_media_type" });
   });
 });
 
@@ -174,6 +181,18 @@ describe("keyless demo", () => {
     expect(blocked.status).toBe(429);
     const body = await blocked.text();
     expect(body).not.toContain("198.51.100.20");
+    const rotatedUa = await call("/api/v1/demo", { method: "POST", headers: { ...headers, "user-agent": "Mozilla/5.0 OtherBrowser" }, body: JSON.stringify({ tool: "validate_iban", input: { iban: "AT61 1904 3002 3457 3201" } }) });
+    expect(rotatedUa.status).toBe(429);
+  });
+
+  it("does not consume demo quota when input is invalid", async () => {
+    const { call } = await makeApp();
+    const headers = { "content-type": "application/json", "user-agent": "Mozilla/5.0 InvalidDemo", "x-nf-client-connection-ip": "198.51.100.21" };
+    const bad = await call("/api/v1/demo", { method: "POST", headers, body: JSON.stringify({ tool: "validate_iban", input: {} }) });
+    expect(bad.status).toBe(400);
+    const ok = await call("/api/v1/demo", { method: "POST", headers, body: JSON.stringify({ tool: "validate_iban", input: { iban: "AT61 1904 3002 3457 3201" } }) });
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get("x-demo-remaining")).toBe(String(DEMO_VISITOR_DAILY_LIMIT - 1));
   });
 });
 
@@ -217,6 +236,37 @@ describe("crawlable tool pages, robots and sitemap", () => {
     expect(hu).toContain("E-mail");
     const home = handleSite(new Request("http://localhost/fr/"));
     expect(home?.status).toBe(200);
-    expect(await home!.text()).toContain('lang="fr"');
+    const homeHtml = await home!.text();
+    expect(homeHtml).toContain('lang="fr"');
+    expect(homeHtml).toContain("Outils business européens pour agents IA");
+    expect(homeHtml).not.toContain(">EU business tools for AI agents<");
+    const pl = await (await call("/pl/tools/validate-iban")).text();
+    expect(pl).toContain("Sprawdź IBAN");
+    expect(pl).toContain("Sprawdza IBAN offline");
+    expect(pl).not.toContain("Validate an IBAN (EU/EEA");
+  });
+});
+
+describe("public HTML script tags", () => {
+  it("closes script tags without escaped slashes on every public HTML page", async () => {
+    const { readFileSync, readdirSync } = await import("node:fs");
+    const files = readdirSync("public").filter((f) => f.endsWith(".html"));
+    expect(files.length).toBeGreaterThanOrEqual(5);
+    for (const file of files) {
+      const html = readFileSync("public/" + file, "utf8");
+      expect(html, file).not.toMatch(/<\\\/script>/);
+      const opens = html.match(/<script\b/gi) ?? [];
+      const closes = html.match(/<\/script>/gi) ?? [];
+      expect(closes.length, file + " script close count").toBe(opens.length);
+    }
+  });
+
+  it("keeps a real API key out of https install URLs", async () => {
+    const { readFileSync } = await import("node:fs");
+    const js = readFileSync("public/app.js", "utf8");
+    expect(js).toContain("cursor://anysphere.cursor-deeplink/mcp/install");
+    expect(js).toContain("vscode:mcp/install?");
+    expect(js).toContain("YOUR_API_KEY");
+    expect(js).toMatch(/if \(realKey\)/);
   });
 });

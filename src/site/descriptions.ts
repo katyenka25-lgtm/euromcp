@@ -1,4 +1,5 @@
 import type { Locale } from "../core/locales.js";
+import { REST_I18N } from "./i18nRest.js";
 
 type DescMap = Record<string, string>;
 
@@ -153,6 +154,7 @@ const RO: DescMap = {
 };
 
 const BY_LOCALE: Partial<Record<Locale, DescMap>> = { de: DE, hu: HU, fr: FR, it: IT, es: ES, ro: RO };
+for (const [locale, pack] of Object.entries(REST_I18N)) BY_LOCALE[locale as Locale] = pack!.descriptions;
 
 export function pageDescription(locale: Locale, operation: string, fallback: string): string {
   return BY_LOCALE[locale]?.[operation] ?? fallback;

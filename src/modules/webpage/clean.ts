@@ -1,5 +1,6 @@
 import { ApiError } from "../../core/errors.js";
 import { assertPublicHttpUrl } from "../../core/ssrf.js";
+import { pinnedFetch } from "./pinnedFetch.js";
 
 export const WEBPAGE_MAX_BYTES = 1_500_000;
 export const WEBPAGE_TIMEOUT_MS = 8_000;
@@ -138,7 +139,23 @@ function metadata(html: string) {
   };
 }
 
-async function readLimited(res: Response, maxBytes: number): Promise<Uint8Array> {
+const ALLOWED_TYPES = /^(text\/html|application\/xhtml\+xml|text\/plain|application\/xml|text\/xml)\b/i;
+
+function assertAllowedContentType(contentType: string | null): void {
+  if (!contentType || !contentType.trim()) return; // sniff later
+  const base = contentType.split(";")[0]!.trim();
+  if (!ALLOWED_TYPES.test(base) && !base.toLowerCase().startsWith("text/")) {
+    throw new ApiError(415, "unsupported_media_type", "Only HTML or text content types are accepted, got " + contentType);
+  }
+  if (base.toLowerCase().startsWith("text/") && !ALLOWED_TYPES.test(base) && base.toLowerCase() !== "text/plain") {
+    // allow other text/* except reject obvious non-page types
+    if (/text\/(css|javascript|csv)/i.test(base)) {
+      throw new ApiError(415, "unsupported_media_type", "Only HTML or text content types are accepted, got " + contentType);
+    }
+  }
+}
+
+async function readLimited(res: Response, maxBytes: number, signal: AbortSignal): Promise<Uint8Array> {
   const len = Number(res.headers.get("content-length") ?? "0");
   if (len > maxBytes) throw new ApiError(413, "payload_too_large", "Remote page exceeds the " + maxBytes + " byte limit");
   const reader = res.body?.getReader();
@@ -150,6 +167,7 @@ async function readLimited(res: Response, maxBytes: number): Promise<Uint8Array>
   const chunks: Uint8Array[] = [];
   let total = 0;
   for (;;) {
+    if (signal.aborted) throw new ApiError(504, "fetch_timeout", "Fetching the page timed out after " + WEBPAGE_TIMEOUT_MS + " ms");
     const { done, value } = await reader.read();
     if (done) break;
     if (value) {
@@ -168,39 +186,45 @@ async function readLimited(res: Response, maxBytes: number): Promise<Uint8Array>
 }
 
 async function fetchPublic(url: string, deps: WebpageDeps): Promise<{ finalUrl: string; contentType: string | null; bytes: Uint8Array }> {
-  const fetchImpl = deps.fetchImpl ?? fetch;
-  let current = url;
-  for (let hop = 0; hop <= WEBPAGE_MAX_REDIRECTS; hop++) {
-    const guard = await assertPublicHttpUrl(current, { allowHttp: true, skipDns: deps.skipDns });
-    if (!guard.ok) throw new ApiError(400, "ssrf_blocked", guard.error ?? "URL is not allowed");
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), WEBPAGE_TIMEOUT_MS);
-    let res: Response;
-    try {
-      res = await fetchImpl(current, {
-        method: "GET",
-        redirect: "manual",
-        signal: ctrl.signal,
-        headers: { "user-agent": "EuroMCP-webpage-cleaner/1.0 (+https://euromcp.com)", accept: "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.1" },
-      });
-    } catch (e) {
-      clearTimeout(timer);
-      if ((e as Error).name === "AbortError") throw new ApiError(504, "fetch_timeout", "Fetching the page timed out after " + WEBPAGE_TIMEOUT_MS + " ms");
-      throw new ApiError(502, "fetch_failed", "Could not fetch the page: " + (e instanceof Error ? e.message : String(e)));
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), WEBPAGE_TIMEOUT_MS);
+  const headers = { "user-agent": "EuroMCP-webpage-cleaner/1.0 (+https://euromcp.com)", accept: "text/html,application/xhtml+xml,text/plain;q=0.9" };
+  try {
+    let current = url;
+    for (let hop = 0; hop <= WEBPAGE_MAX_REDIRECTS; hop++) {
+      const guard = await assertPublicHttpUrl(current, { allowHttp: true, skipDns: deps.skipDns });
+      if (!guard.ok) throw new ApiError(400, "ssrf_blocked", guard.error ?? "URL is not allowed");
+      const target = guard.url ?? new URL(current);
+      let res: Response;
+      try {
+        if (deps.fetchImpl) {
+          res = await deps.fetchImpl(current, { method: "GET", redirect: "manual", signal: ctrl.signal, headers });
+        } else {
+          const ip = guard.addresses?.[0];
+          if (!ip) throw new ApiError(400, "ssrf_blocked", "URL host could not be resolved");
+          res = await pinnedFetch(target, ip, { signal: ctrl.signal, headers });
+        }
+      } catch (e) {
+        if ((e as Error).name === "AbortError") throw new ApiError(504, "fetch_timeout", "Fetching the page timed out after " + WEBPAGE_TIMEOUT_MS + " ms");
+        if (e instanceof ApiError) throw e;
+        throw new ApiError(502, "fetch_failed", "Could not fetch the page: " + (e instanceof Error ? e.message : String(e)));
+      }
+      if (res.status >= 300 && res.status < 400) {
+        const loc = res.headers.get("location");
+        if (!loc) throw new ApiError(502, "bad_redirect", "Redirect without Location header");
+        current = new URL(loc, current).toString();
+        continue;
+      }
+      if (!res.ok) throw new ApiError(502, "fetch_failed", "Remote server returned HTTP " + res.status);
+      const contentType = res.headers.get("content-type");
+      assertAllowedContentType(contentType);
+      const bytes = await readLimited(res, WEBPAGE_MAX_BYTES, ctrl.signal);
+      return { finalUrl: current, contentType, bytes };
     }
+    throw new ApiError(400, "too_many_redirects", "More than " + WEBPAGE_MAX_REDIRECTS + " redirects");
+  } finally {
     clearTimeout(timer);
-    if (res.status >= 300 && res.status < 400) {
-      const loc = res.headers.get("location");
-      if (!loc) throw new ApiError(502, "bad_redirect", "Redirect without Location header");
-      current = new URL(loc, current).toString();
-      continue;
-    }
-    if (!res.ok) throw new ApiError(502, "fetch_failed", "Remote server returned HTTP " + res.status);
-    const contentType = res.headers.get("content-type");
-    const bytes = await readLimited(res, WEBPAGE_MAX_BYTES);
-    return { finalUrl: current, contentType, bytes };
   }
-  throw new ApiError(400, "too_many_redirects", "More than " + WEBPAGE_MAX_REDIRECTS + " redirects");
 }
 
 function decodeHtml(bytes: Uint8Array, contentType: string | null): string {
@@ -230,11 +254,10 @@ export async function cleanWebpage(input: CleanWebpageInput, deps: WebpageDeps =
     if (input.url) warnings.push("Both html and url were given; html was used and the URL was not fetched.");
   } else if (input.url) {
     const fetched = await fetchPublic(input.url, deps);
-    const ct = (fetched.contentType ?? "").toLowerCase();
-    if (ct && !/text\/html|application\/xhtml|text\/plain|application\/xml|text\/xml/.test(ct) && !ct.startsWith("text/")) {
-      warnings.push("Content-Type is " + fetched.contentType + "; extracted as text anyway.");
-    }
     html = decodeHtml(fetched.bytes, fetched.contentType);
+    if (!fetched.contentType && !/^\s*</.test(html) && !/^\s*<!doctype/i.test(html)) {
+      throw new ApiError(415, "unsupported_media_type", "Response did not look like HTML or text");
+    }
     source = { kind: "url", url: input.url, finalUrl: fetched.finalUrl, contentType: fetched.contentType, bytes: fetched.bytes.length };
   } else {
     throw new ApiError(400, "missing_input", "Provide 'url' or 'html'");

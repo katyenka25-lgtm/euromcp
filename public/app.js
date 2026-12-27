@@ -29,10 +29,12 @@
     document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
     var ls = document.getElementById("langSelect"); if (ls) ls.value = lang;
     var tl = document.getElementById("tryLang"); if (tl) tl.value = lang;
+    document.title = (t("hero_title") || "EuroMCP") + " · EuroMCP";
     renderPricing();
-    fillSample();
-    document.querySelectorAll('a[href^="/en/tools"]').forEach(function (a) {
-      a.setAttribute("href", a.getAttribute("href").replace(/^\/en\//, "/" + lang + "/"));
+    fillSample(true);
+    document.querySelectorAll('a[href*="/tools"]').forEach(function (a) {
+      var href = a.getAttribute("href") || "";
+      a.setAttribute("href", href.replace(/^\/[a-z]{2}\/tools/, "/" + lang + "/tools"));
     });
     refreshInstall();
   }
@@ -45,11 +47,10 @@
   langSelect.addEventListener("change", function () {
     var next = langSelect.value;
     try { localStorage.setItem("euai_lang", next); } catch (e) {}
-    if (location.pathname === "/" || /^\/[a-z]{2}\/?$/.test(location.pathname)) {
-      location.href = "/" + next + "/" + location.hash;
-      return;
-    }
     applyLang(next);
+    if (location.pathname === "/" || /^\/[a-z]{2}\/?$/.test(location.pathname)) {
+      try { history.replaceState(null, "", "/" + next + "/" + location.hash); } catch (e) {}
+    }
   });
   var tryLangSel = document.getElementById("tryLang");
   LANGS.forEach(function (p) {
@@ -122,10 +123,15 @@
 
   var lastInvoice = null;
   var lastApprovalId = null;
-  function fillSample() {
+  var lastSample = "";
+  function fillSample(keepEdited) {
     var tool = document.getElementById("tryTool").value;
     var l = document.getElementById("tryLang").value || lang;
-    document.getElementById("tryBody").value = JSON.stringify(SAMPLES[tool].body(l), null, 2);
+    var next = JSON.stringify(SAMPLES[tool].body(l), null, 2);
+    var box = document.getElementById("tryBody");
+    if (keepEdited && box.value && lastSample && box.value !== lastSample) return;
+    box.value = next;
+    lastSample = next;
   }
   document.getElementById("tryTool").addEventListener("change", fillSample);
   document.getElementById("tryLang").addEventListener("change", fillSample);
@@ -248,14 +254,23 @@
     if (claudeEl) claudeEl.textContent = 'claude mcp add --transport http euromcp ' + mcpUrl + ' --header "Authorization: Bearer ' + key + '"';
     var cursorBtn = document.getElementById("installCursor");
     var vscodeBtn = document.getElementById("installVscode");
+    var realKey = currentApiKey();
+    var placeholderCfg = { url: mcpUrl, headers: { Authorization: "Bearer YOUR_API_KEY" } };
     if (cursorBtn) {
-      var b64 = btoa(JSON.stringify(cursorCfg));
-      cursorBtn.href = "https://cursor.com/install-mcp?name=euromcp&config=" + encodeURIComponent(b64);
-      cursorBtn.setAttribute("data-deeplink", "cursor://anysphere.cursor-deeplink/mcp/install?name=euromcp&config=" + encodeURIComponent(b64));
+      if (realKey) {
+        var b64 = btoa(JSON.stringify(cursorCfg));
+        cursorBtn.href = "cursor://anysphere.cursor-deeplink/mcp/install?name=euromcp&config=" + encodeURIComponent(b64);
+      } else {
+        cursorBtn.href = "https://cursor.com/install-mcp?name=euromcp&config=" + encodeURIComponent(btoa(JSON.stringify(placeholderCfg)));
+      }
       cursorBtn.textContent = t("install_cursor");
     }
     if (vscodeBtn) {
-      vscodeBtn.href = "https://vscode.dev/redirect/mcp/install?name=euromcp&config=" + encodeURIComponent(JSON.stringify({ type: "http", url: mcpUrl, headers: { Authorization: "Bearer " + key } }));
+      if (realKey) {
+        vscodeBtn.href = "vscode:mcp/install?" + encodeURIComponent(JSON.stringify(vscodeCfg));
+      } else {
+        vscodeBtn.href = "https://vscode.dev/redirect/mcp/install?name=euromcp&config=" + encodeURIComponent(JSON.stringify({ type: "http", url: mcpUrl, headers: { Authorization: "Bearer YOUR_API_KEY" } }));
+      }
       vscodeBtn.textContent = t("install_vscode");
     }
     var mcpCode = document.getElementById("mcpCode");

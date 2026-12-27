@@ -7,7 +7,7 @@
 [functions]
   node_bundler = "esbuild"
   # Fonts are read from disk at runtime -> must be bundled with the functions
-  included_files = ["assets/fonts/*.ttf", "public/index.html"]
+  included_files = ["assets/fonts/*.ttf", "public/index.html", "public/i18n.js"]
 
 [dev]
   port = 8888

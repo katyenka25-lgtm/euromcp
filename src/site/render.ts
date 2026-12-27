@@ -4,6 +4,7 @@ import { MODULE_PAGES, TOOL_PAGES, SITE_ORIGIN, findModulePage, findToolPage, mo
 import { siteCopy } from "./copy.js";
 import { pageTitle } from "./titles.js";
 import { pageDescription } from "./descriptions.js";
+import { portalStrings } from "./publicFiles.js";
 
 export function escapeHtml(s: unknown): string {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -138,12 +139,25 @@ export function renderToolPage(locale: Locale, tool: ToolPage): string {
 
 export function renderLocaleHome(locale: Locale, homepageHtml: string): string {
   const copy = siteCopy(locale);
+  const strings = portalStrings(locale);
   let html = homepageHtml;
   html = html.replace(/<html lang="[^"]*">/, `<html lang="${locale}">`);
-  const title = locale === "en" ? "EuroMCP – EU business tools API & MCP for AI agents" : copy.indexTitle + " · EuroMCP";
+  const title = (strings.hero_title || copy.indexTitle) + " · EuroMCP";
+  const description = strings.hero_sub || copy.indexLead;
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`);
+  html = html.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escapeHtml(description)}">`);
+  html = html.replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${escapeHtml(title)}">`);
+  html = html.replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${escapeHtml(description)}">`);
+  html = html.replace(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${escapeHtml(title)}">`);
+  html = html.replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escapeHtml(description)}">`);
   html = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITE_ORIGIN}/${locale}/">`);
   html = html.replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${SITE_ORIGIN}/${locale}/">`);
+  html = html.replace(/<([a-z0-9]+)([^>]*\sdata-i18n="([^"]+)"[^>]*)>([^<]*)<\/\1>/gi, (full, tag, attrs, key) => {
+    const val = strings[key];
+    return val ? `<${tag}${attrs}>${escapeHtml(val)}</${tag}>` : full;
+  });
+  html = html.replace(/href="\/en\/tools/g, `href="/${locale}/tools`);
+  html = html.replace(/<a class="brand" href="#">/, `<a class="brand" href="/${locale}/">`);
   if (!html.includes('hreflang="en"')) {
     html = html.replace("</head>", `  ${hreflang((l) => `/${l}/`)}\n  <meta property="og:image" content="${SITE_ORIGIN}/og.png">\n  <meta name="twitter:card" content="summary_large_image">\n  <meta name="twitter:image" content="${SITE_ORIGIN}/og.png">\n</head>`);
   }

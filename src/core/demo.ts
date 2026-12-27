@@ -77,10 +77,11 @@ export async function handleDemo(req: Request, deps: DemoDeps): Promise<Response
     if (tool === "validate_vat" && input && typeof input === "object") {
       input = { ...input, checkVies: false };
     }
+    const parsed = parseInput(op, input);
 
     const day = viennaDay(deps.now ?? new Date());
-    const ua = req.headers.get("user-agent") ?? "";
-    const hash = visitorHash(day, deps.salt ?? analyticsSalt(), clientIp(req), ua);
+    // Limit by IP only (hashed). User-Agent is ignored so it cannot be rotated to bypass the cap.
+    const hash = visitorHash(day, deps.salt ?? analyticsSalt(), clientIp(req), "");
     const visitorCount = await incr(deps.store, "demo-v-" + hash + "-" + day);
     if (visitorCount > DEMO_VISITOR_DAILY_LIMIT) {
       throw new ApiError(429, "demo_rate_limited", "Daily keyless demo limit reached for this visitor. Get a free API key to continue.", {
@@ -94,7 +95,6 @@ export async function handleDemo(req: Request, deps: DemoDeps): Promise<Response
       });
     }
 
-    const parsed = parseInput(op, input);
     const result = await op.handler(parsed, {});
     return json(result, 200, {
       "x-demo-limit": String(DEMO_VISITOR_DAILY_LIMIT),
