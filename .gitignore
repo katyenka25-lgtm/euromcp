@@ -1,5 +1,7 @@
 node_modules/
 .netlify/
+netlify/functions/*.zip
+netlify/functions/manifest.json
 dist/
 .env
 .env.*

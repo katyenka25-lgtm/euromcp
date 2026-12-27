@@ -261,6 +261,25 @@ describe("public HTML script tags", () => {
     }
   });
 
+  it("declares site function paths as a static string array Netlify can parse", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("netlify/functions/site.mts", "utf8");
+    expect(src).not.toMatch(/\.\.\./);
+    expect(src).not.toMatch(/flatMap|LANGS/);
+    const block = /export const config[\s\S]*?path:\s*\[([\s\S]*?)\]/.exec(src);
+    expect(block).toBeTruthy();
+    const paths = [...block![1]!.matchAll(/"([^"]+)"/g)].map((m) => m[1]!);
+    expect(paths).toContain("/robots.txt");
+    expect(paths).toContain("/sitemap.xml");
+    expect(paths).toContain("/de/*");
+    expect(paths).toContain("/hu/");
+    expect(paths.every((p) => p.startsWith("/"))).toBe(true);
+    expect(paths.length).toBeGreaterThanOrEqual(4 + 24 * 3);
+    const toml = readFileSync("netlify.toml", "utf8");
+    expect(toml).toContain("public/index.html");
+    expect(toml).toContain("public/i18n.js");
+  });
+
   it("keeps a real API key out of https install URLs", async () => {
     const { readFileSync } = await import("node:fs");
     const js = readFileSync("public/app.js", "utf8");
