@@ -1,6 +1,6 @@
 import { ApiError } from "../../core/errors.js";
 import { assertPublicHttpUrl } from "../../core/ssrf.js";
-import { pinnedFetch } from "./pinnedFetch.js";
+import { pinnedFetch, PinnedFetchError } from "./pinnedFetch.js";
 
 export const WEBPAGE_MAX_BYTES = 1_500_000;
 export const WEBPAGE_TIMEOUT_MS = 8_000;
@@ -202,10 +202,12 @@ async function fetchPublic(url: string, deps: WebpageDeps): Promise<{ finalUrl: 
         } else {
           const ip = guard.addresses?.[0];
           if (!ip) throw new ApiError(400, "ssrf_blocked", "URL host could not be resolved");
-          res = await pinnedFetch(target, ip, { signal: ctrl.signal, headers });
+          res = await pinnedFetch(target, ip, { signal: ctrl.signal, headers, maxBytes: WEBPAGE_MAX_BYTES });
         }
       } catch (e) {
         if ((e as Error).name === "AbortError") throw new ApiError(504, "fetch_timeout", "Fetching the page timed out after " + WEBPAGE_TIMEOUT_MS + " ms");
+        if (e instanceof PinnedFetchError && e.code === "payload_too_large") throw new ApiError(413, "payload_too_large", e.message);
+        if (e instanceof PinnedFetchError && e.code === "unsupported_encoding") throw new ApiError(415, "unsupported_media_type", e.message);
         if (e instanceof ApiError) throw e;
         throw new ApiError(502, "fetch_failed", "Could not fetch the page: " + (e instanceof Error ? e.message : String(e)));
       }
