@@ -5,6 +5,10 @@ import { cleanWebpage } from "../src/modules/webpage/clean.js";
 import { extractInvoice } from "../src/modules/invoiceExtract/extract.js";
 import { extractPdfText } from "../src/modules/invoiceExtract/pdfText.js";
 import { assertPublicHttpUrl, isPrivateIp } from "../src/core/ssrf.js";
+import { pinnedFetch, PinnedFetchError } from "../src/modules/webpage/pinnedFetch.js";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { gzipSync } from "node:zlib";
+import { AddressInfo } from "node:net";
 import { generateEinvoice } from "../src/modules/einvoice/index.js";
 import { generatePdf } from "../src/modules/pdfGenerator/index.js";
 import { KEYS, makeApp, mcp, mcpToolResult, rest } from "./helpers.js";
@@ -78,6 +82,63 @@ describe("webpage cleaner + SSRF", () => {
     await expect(cleanWebpage({ url: "https://example.com/start" }, { fetchImpl, skipDns: true })).rejects.toMatchObject({ code: "ssrf_blocked" });
     const bin = (async () => new Response("MZ", { status: 200, headers: { "content-type": "application/octet-stream" } })) as any;
     await expect(cleanWebpage({ url: "https://example.com/file.bin" }, { fetchImpl: bin, skipDns: true })).rejects.toMatchObject({ code: "unsupported_media_type" });
+  });
+
+  it("fetches through the real pinnedFetch path against a local server", async () => {
+    const server = createServer((req: IncomingMessage, res: ServerResponse) => {
+      if (req.url === "/gzip") {
+        const body = gzipSync(Buffer.from("<html><body><main><p>Compressed page</p></main></body></html>"));
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-encoding": "gzip" });
+        res.end(body);
+        return;
+      }
+      if (req.url === "/empty") {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+      if (req.url === "/huge") {
+        res.writeHead(200, { "content-type": "text/plain" });
+        res.write("x".repeat(2048));
+        res.end("y".repeat(2048));
+        return;
+      }
+      if (req.url === "/slow") {
+        res.writeHead(200, { "content-type": "text/html" });
+        res.write("<html><body><p>start</p>");
+        setTimeout(() => { try { res.end("<p>late</p></body></html>"); } catch { /* closed */ } }, 500);
+        return;
+      }
+      res.writeHead(200, { "content-type": "text/html" });
+      res.end("<html><body><main><h1>Local</h1><p>Pinned fetch works.</p></main></body></html>");
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const port = (server.address() as AddressInfo).port;
+    const base = "http://pinned.test:" + port;
+    try {
+      const ctrl = new AbortController();
+      const page = await pinnedFetch(new URL(base + "/"), "127.0.0.1", { signal: ctrl.signal, headers: { host: "pinned.test:" + port } });
+      expect(page.status).toBe(200);
+      expect(await page.text()).toContain("Pinned fetch works");
+
+      const gz = await pinnedFetch(new URL(base + "/gzip"), "127.0.0.1", { signal: new AbortController().signal, headers: { host: "pinned.test:" + port } });
+      expect(await gz.text()).toContain("Compressed page");
+      expect(gz.headers.get("content-encoding")).toBeNull();
+
+      const empty = await pinnedFetch(new URL(base + "/empty"), "127.0.0.1", { signal: new AbortController().signal, headers: { host: "pinned.test:" + port } });
+      expect(empty.status).toBe(204);
+      expect(await empty.text()).toBe("");
+
+      await expect(pinnedFetch(new URL(base + "/huge"), "127.0.0.1", { signal: new AbortController().signal, headers: { host: "pinned.test:" + port }, maxBytes: 1000 }))
+        .rejects.toMatchObject({ code: "payload_too_large" });
+
+      const slowCtrl = new AbortController();
+      const slow = pinnedFetch(new URL(base + "/slow"), "127.0.0.1", { signal: slowCtrl.signal, headers: { host: "pinned.test:" + port } });
+      setTimeout(() => slowCtrl.abort(), 50);
+      await expect(slow).rejects.toMatchObject({ name: "AbortError" });
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close((err) => err ? reject(err) : resolve()));
+    }
   });
 });
 
