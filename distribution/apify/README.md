@@ -13,5 +13,5 @@ The EuroMCP MCP server is remote (Streamable HTTP at `/mcp`), so on Apify it can
 3. Minimal proxy code (standby mode): forward `POST` requests to `https://euromcp.com/mcp`, passing
    `Authorization: Bearer <apiKey>` from input or from the incoming request header. Keep responses unchanged.
 4. Enable **Standby mode** in the Actor settings; the MCP endpoint is then `https://<username>--<actor-name>.apify.actor/mcp`.
-5. Test with an MCP client and a free key (tools/list → 15 tools).
+5. Test with an MCP client and a free key (tools/list → 22 tools).
 6. Publish to Apify Store only after https://euromcp.com is live with HTTPS. Pricing mapped to the plans in the RapidAPI README.

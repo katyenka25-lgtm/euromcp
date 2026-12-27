@@ -368,13 +368,13 @@ describe("v2 – discovery", () => {
     const { call } = await makeApp();
     const h = await (await call("/api/v1/health")).json();
     for (const n of ["generate_sepa_qr", "get_ecb_exchange_rates", "calculate_eu_vat", "anonymize_pii"]) expect(h.operations).toContain(n);
-    expect(h.operations.length).toBe(19);
+    expect(h.operations.length).toBe(22);
     const spec = await (await call("/api/v1/openapi.json")).json();
     expect(spec.paths["/api/v1/sepa-qr"].post).toBeTruthy();
     expect(spec.paths["/api/v1/ecb-rates"].get.parameters.map((p: any) => p.name)).toEqual(["date", "base", "symbols", "amount"]);
     expect(spec.paths["/api/v1/eu-vat-calc"].post).toBeTruthy();
     expect(spec.paths["/api/v1/gdpr/anonymize"].post).toBeTruthy();
     const list = await (await mcp(call, "tools/list")).json();
-    expect(list.result.tools.length).toBe(19);
+    expect(list.result.tools.length).toBe(22);
   });
 });

@@ -22,7 +22,7 @@ export function buildMcpServer(getAuth: () => AuthContext | undefined, extra: { 
         title: op.title,
         description: op.description,
         inputSchema: op.schema,
-        annotations: { readOnlyHint: true, openWorldHint: op.name === "validate_vat" },
+        annotations: { readOnlyHint: op.readOnly !== false, openWorldHint: op.name === "validate_vat" || op.name === "validate_email" || op.name === "clean_webpage" || op.name === "get_ecb_exchange_rates" },
       },
       async (args: unknown) => {
         try {

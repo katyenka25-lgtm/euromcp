@@ -22,6 +22,17 @@ export function buildOpenApi(baseUrl = "") {
       },
     },
   };
+  paths["/api/v1/demo"] = {
+    post: {
+      operationId: "keylessDemo", summary: "Keyless demo for a few cheap, safe tools (daily visitor and global caps)", tags: ["system"], security: [],
+      requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["tool"], properties: {
+        tool: { type: "string", enum: ["validate_iban", "validate_vat", "list_holidays", "is_business_day", "add_business_days", "calculate_eu_vat", "validate_email"] },
+        input: { type: "object" },
+      } } } } },
+      responses: { "200": { description: "Tool result" }, "400": { description: "Tool not allowed in the demo or invalid input" }, "429": { description: "Daily demo limit reached" } },
+    },
+    get: { operationId: "keylessDemoInfo", summary: "List keyless demo tools and limits", tags: ["system"], security: [], responses: { "200": { description: "Demo tools and limits" } } },
+  };
   paths["/api/v1/keys/free"] = {
     post: {
       operationId: "createFreeKey", summary: "Issue a free API key (requires acceptance of AGB 2.1 and AVV 1.1)", tags: ["account"], security: [],
@@ -106,7 +117,7 @@ export function buildOpenApi(baseUrl = "") {
     info: {
       title: "EuroMCP API",
       version: API_VERSION,
-      description: "Unified B2B/developer REST API + MCP server for EU/DACH business tools: EU/DACH e-invoices (ZUGFeRD/Factur-X, ebInterface), VAT (VIES/UID) & IBAN validation, business-day/holiday/notice-period engine, template PDF generation, Human-in-the-Loop approvals, EPC/SEPA payment QR codes, official ECB exchange rates & EU VAT / reverse-charge calculator, GDPR/PII anonymization. MCP endpoint: POST /mcp.",
+      description: "Unified B2B/developer REST API + MCP server for EU/DACH business tools: EU/DACH e-invoices (ZUGFeRD/Factur-X, ebInterface), VAT (VIES/UID) & IBAN validation, business-day/holiday/notice-period engine, template PDF generation, Human-in-the-Loop approvals, EPC/SEPA payment QR codes, official ECB exchange rates & EU VAT / reverse-charge calculator, GDPR/PII anonymization, email/domain validation, AI-friendly webpage cleaning, and invoice/document-to-JSON extraction. MCP endpoint: POST /mcp.",
       contact: { name: "REM Rein e.U." },
     },
     servers: [{ url: baseUrl || "/" }],

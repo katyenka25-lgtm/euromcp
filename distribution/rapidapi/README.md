@@ -5,13 +5,15 @@ Base URL: `https://euromcp.com` (canonical).
 ## 1. Import the OpenAPI 3.1 spec
 1. Download the live spec: `curl -s https://euromcp.com/api/v1/openapi.json -o openapi.json`.
 2. RapidAPI Studio → **My APIs → Add New API → Import OpenAPI**, upload `openapi.json`.
-3. Check that all 15 operations appear:
+3. Check that all 22 operations appear:
    - `POST /api/v1/vat-iban/validate-iban`, `POST /api/v1/vat-iban/validate-vat`
    - `POST /api/v1/deadlines/holidays`, `/is-business-day`, `/add-business-days`, `/business-days-between`, `/notice-period`
    - `POST /api/v1/pdf/generate`
    - `POST /api/v1/einvoice/generate`, `POST /api/v1/einvoice/parse`
    - `POST /api/v1/approvals/create`, `/approvals/get`, `/approvals/list`, `/approvals/cancel`
    - `GET /api/v1/account/usage`
+   - `POST /api/v1/sepa-qr`, `GET /api/v1/ecb-rates`, `POST /api/v1/eu-vat-calc`, `POST /api/v1/gdpr/anonymize`
+   - `POST /api/v1/email/validate`, `POST /api/v1/web/clean`, `POST /api/v1/invoice/extract`
 4. Confirm the base URL is `https://euromcp.com`.
 
 ## 2. Security

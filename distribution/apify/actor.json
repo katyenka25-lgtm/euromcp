@@ -2,7 +2,7 @@
   "actorSpecification": 1,
   "name": "euromcp",
   "title": "EuroMCP – EU/DACH business tools for AI agents (MCP)",
-  "description": "Remote MCP server: e-invoices (ZUGFeRD/Factur-X, ebInterface), VAT & IBAN validation, PDFs, Human-in-the-Loop approvals, business days and notice periods, in 24 EU languages.",
+  "description": "Remote MCP server: e-invoices (ZUGFeRD/Factur-X, ebInterface), VAT & IBAN validation, PDFs, Human-in-the-Loop approvals, business days, SEPA QR, ECB/VAT, GDPR anonymizer, email validation, webpage cleaning and invoice extraction, in 24 EU languages.",
   "version": "1.0",
   "usesStandbyMode": true,
   "input": "./input_schema.json",

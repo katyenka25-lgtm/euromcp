@@ -14,6 +14,9 @@ import { generateSepaQr } from "../modules/sepaQr/index.js";
 import { getEcbRates } from "../modules/ecbVat/rates.js";
 import { calculateEuVat, EU_MEMBER_STATES } from "../modules/ecbVat/vatCalc.js";
 import { anonymizePii, PII_ENTITY_TYPES } from "../modules/gdpr/anonymize.js";
+import { validateEmail } from "../modules/email/validate.js";
+import { cleanWebpage } from "../modules/webpage/clean.js";
+import { extractInvoice } from "../modules/invoiceExtract/extract.js";
 
 /**
  * Single operation registry consumed by BOTH the REST API and the MCP server,
@@ -23,7 +26,7 @@ export interface OperationDef<S extends z.ZodObject<any> = z.ZodObject<any>> {
   /** MCP tool name */
   name: string;
   title: string;
-  module: "vatIban" | "deadlines" | "pdf" | "account" | "approvals" | "einvoice" | "sepaQr" | "ecbVat" | "gdpr";
+  module: "vatIban" | "deadlines" | "pdf" | "account" | "approvals" | "einvoice" | "sepaQr" | "ecbVat" | "gdpr" | "email" | "webpage" | "invoiceExtract";
   /** REST HTTP method (default POST; GET operations take their input from query parameters). */
   restMethod?: "GET" | "POST";
   /** REST path under /api/v1 */
@@ -442,6 +445,52 @@ export const operations: OperationDef[] = [
       salt: z.string().max(200).optional().describe("Secret salt for pseudonymize mode (same value + salt => same pseudonym)"),
     }),
     handler: (input) => anonymizePii(input),
+    readOnly: true,
+  },
+  // ---------------- module 9: email & domain validator ----------------
+  {
+    name: "validate_email",
+    title: "Validate email address or domain",
+    module: "email",
+    restPath: "/email/validate",
+    description: "Validate an email address or domain: syntax, optional DNS MX/A/AAAA lookup, disposable-mailbox detection from a bundled static list, role-address detection (info@, office@, noreply@, ...) and common domain typo hints (gmial.com -> gmail.com). No SMTP probing and no mailbox-existence check. Provide email or domain. checkDns defaults to true.",
+    schema: z.object({
+      email: z.string().min(1).max(254).optional().describe("Email address to validate"),
+      domain: z.string().min(1).max(253).optional().describe("Domain to validate when no email is given"),
+      checkDns: z.boolean().optional().describe("Look up MX/A/AAAA records (default true)"),
+    }),
+    handler: (input) => validateEmail(input),
+    readOnly: true,
+  },
+  // ---------------- module 10: AI-friendly webpage cleaner ----------------
+  {
+    name: "clean_webpage",
+    title: "Clean a public webpage to Markdown / text",
+    module: "webpage",
+    restPath: "/web/clean",
+    description: "Fetch a public http(s) URL or accept raw HTML and return the main content as Markdown and/or plain text plus title, description, language and canonical URL. Scripts, styles, nav, footer and aside are stripped. SSRF protections block private, loopback, link-local and metadata addresses, including after redirects and DNS resolution. Timeouts (8 s), size limits (1.5 MB) and a redirect cap apply. JavaScript is not executed.",
+    schema: z.object({
+      url: z.string().max(2000).optional().describe("Public http(s) URL to fetch"),
+      html: z.string().max(1_500_000).optional().describe("Raw HTML to clean without fetching"),
+      format: z.enum(["markdown", "text"]).optional().describe("Preferred output (default markdown; text is always included)"),
+      includeLinks: z.boolean().optional().describe("Keep hyperlinks in Markdown (default true)"),
+    }),
+    handler: (input) => cleanWebpage(input),
+    readOnly: true,
+  },
+  // ---------------- module 11: invoice / document to JSON ----------------
+  {
+    name: "extract_invoice",
+    title: "Extract invoice fields to JSON",
+    module: "invoiceExtract",
+    restPath: "/invoice/extract",
+    description: "Extract structured invoice fields (parties, VAT IDs, IBAN, invoice number, dates, totals, currency, VAT breakdown) from ordinary PDF or text documents using deterministic rules. If the PDF contains embedded e-invoice XML (ZUGFeRD/Factur-X, ebInterface, UBL), the existing e-invoice parser is reused. Returns per-field confidence and warnings. No OCR: scanned or image-only PDFs cannot be read. Not tax or accounting advice.",
+    schema: z.object({
+      text: z.string().max(500_000).optional().describe("Plain invoice text, or raw e-invoice XML"),
+      pdfBase64: z.string().max(15_000_000).optional().describe("Base64-encoded PDF (text PDF or e-invoice PDF with embedded XML)"),
+      xml: z.string().max(5_000_000).optional().describe("Raw e-invoice XML"),
+    }),
+    handler: (input) => extractInvoice(input),
     readOnly: true,
   },
 ];

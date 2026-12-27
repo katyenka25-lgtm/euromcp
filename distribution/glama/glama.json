@@ -1,7 +1,7 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/connector.json",
   "name": "EuroMCP",
-  "description": "Remote MCP server for EU/DACH business workflows: ZUGFeRD/Factur-X and ebInterface e-invoices, EU VAT (VIES) and IBAN validation, template PDFs (quotes, certificates, documents), Human-in-the-Loop approvals, business days, holidays and notice periods. All 24 official EU languages.",
+  "description": "Remote MCP server for EU/DACH business workflows: ZUGFeRD/Factur-X and ebInterface e-invoices, EU VAT (VIES) and IBAN validation, template PDFs, Human-in-the-Loop approvals, business days, holidays and notice periods, email/domain validation, webpage cleaning and invoice extraction. All 24 official EU languages.",
   "url": "https://euromcp.com/mcp",
   "transport": "streamable-http",
   "homepage": "https://euromcp.com",
