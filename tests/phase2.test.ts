@@ -134,7 +134,7 @@ describe("NetlifyBlobsKeyStore", () => {
   it("persists across store instances (simulated cold start) and drives Stripe webhook", async () => {
     const blobs = new FakeBlobs();
     const s1 = new NetlifyBlobsKeyStore(blobs);
-    const res = await handleStripeEvent({ id: "evt_a", type: "checkout.session.completed", data: { object: { customer: "cus_2", subscription: "sub_2", metadata: { plan: "business" } } } }, s1);
+    const res = await handleStripeEvent({ id: "evt_a", type: "checkout.session.completed", data: { object: { mode: "subscription", success_url: "https://euromcp.com/?checkout=success&session_id={CHECKOUT_SESSION_ID}", customer: "cus_2", subscription: "sub_2", metadata: { plan: "business" } } } }, s1);
     expect(res.action).toBe("provisioned");
     const s2 = new NetlifyBlobsKeyStore(blobs);
     const keys = await s2.findByStripeSubscription("sub_2");

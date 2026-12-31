@@ -109,7 +109,9 @@ export async function createCheckoutSession(cfg: StripeConfig, opts: CheckoutOpt
     success_url: opts.origin + "/?checkout=success&session_id={CHECKOUT_SESSION_ID}",
     cancel_url: opts.origin + "/?checkout=cancelled#pricing",
     "metadata[plan]": opts.plan,
+    "metadata[app]": "euromcp",
     "subscription_data[metadata][plan]": opts.plan,
+    "subscription_data[metadata][app]": "euromcp",
     allow_promotion_codes: true,
     // B2B invoicing: collect billing address and EU VAT ID on the Stripe Checkout page.
     "tax_id_collection[enabled]": true,

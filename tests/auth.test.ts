@@ -84,7 +84,7 @@ describe("Stripe webhook scaffold", () => {
 
   it("provisions, upgrades, suspends and revokes keys from subscription events", async () => {
     const { call, store } = await makeApp([]);
-    const checkout = { id: "evt_checkout_1", type: "checkout.session.completed", data: { object: { customer: "cus_1", subscription: "sub_1", customer_details: { email: "kunde@example.com" }, metadata: { plan: "starter" } } } };
+    const checkout = { id: "evt_checkout_1", type: "checkout.session.completed", data: { object: { mode: "subscription", success_url: "https://euromcp.com/?checkout=success&session_id={CHECKOUT_SESSION_ID}", customer: "cus_1", subscription: "sub_1", customer_details: { email: "kunde@example.com" }, metadata: { plan: "starter" } } } };
     const r1 = await call("/api/v1/billing/stripe-webhook", stripeRequest(checkout));
     expect(r1.status).toBe(200);
     const b1 = await r1.json();
@@ -115,7 +115,7 @@ describe("Stripe webhook scaffold", () => {
 
   it("returns the plaintext key once internally on provisioning", async () => {
     const { store } = await makeApp([]);
-    const res = await handleStripeEvent({ id: "evt_x", type: "checkout.session.completed", data: { object: { customer: "cus_9", subscription: "sub_9", metadata: { plan: "business" } } } }, store);
+    const res = await handleStripeEvent({ id: "evt_x", type: "checkout.session.completed", data: { object: { mode: "subscription", success_url: "https://euromcp.com/?checkout=success&session_id={CHECKOUT_SESSION_ID}", customer: "cus_9", subscription: "sub_9", metadata: { plan: "business" } } } }, store);
     expect(res.apiKey).toMatch(/^euai_live_/);
     expect(res.plan).toBe("business");
   });
