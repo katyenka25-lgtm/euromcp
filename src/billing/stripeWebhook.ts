@@ -49,12 +49,103 @@ export interface WebhookConfig {
   keyMode?: "live" | "test";
 }
 
+const PAID_PLANS = new Set(["starter", "pro", "business"]);
+function isPaidPlan(x: unknown): x is Plan {
+  return typeof x === "string" && PAID_PLANS.has(x);
+}
+
+/** Price IDs carried by a subscription (items) or by expanded checkout line items. */
+function priceIdsOf(obj: Record<string, any>): string[] {
+  const ids: string[] = [];
+  for (const list of [obj.items?.data, obj.line_items?.data, obj.lines?.data]) {
+    if (!Array.isArray(list)) continue;
+    for (const item of list) {
+      const id = typeof item?.price === "string" ? item.price : item?.price?.id;
+      if (typeof id === "string") ids.push(id);
+    }
+  }
+  return ids;
+}
+
+function planFromPrice(obj: Record<string, any>, cfg: WebhookConfig): Plan | undefined {
+  for (const id of priceIdsOf(obj)) {
+    const plan = cfg.priceToPlan?.[id];
+    if (plan) return plan;
+  }
+  return undefined;
+}
+
 function planFromObject(obj: Record<string, any>, cfg: WebhookConfig): Plan | undefined {
   const metaPlan = obj.metadata?.plan;
-  if (isPlan(metaPlan)) return metaPlan;
-  const priceId: string | undefined = obj.items?.data?.[0]?.price?.id ?? obj.lines?.data?.[0]?.price?.id;
-  if (priceId && cfg.priceToPlan?.[priceId]) return cfg.priceToPlan[priceId];
-  return undefined;
+  if (isPaidPlan(metaPlan)) return metaPlan;
+  return planFromPrice(obj, cfg);
+}
+
+/**
+ * The Stripe account is shared with Katalin's other apps, and this webhook receives
+ * every checkout.session.completed of the account. A session is EuroMCP only if it is
+ * a subscription checkout AND carries a marker set by our own checkout
+ * (metadata.plan, metadata.app = "euromcp") or one of our configured prices.
+ * Returns the plan to provision, or undefined when the session is not ours / the plan is unknown.
+ */
+/** Hosts that serve EuroMCP checkout (success_url / cancel_url are set by our checkout from the request origin). */
+const EUROMCP_HOSTS = new Set([
+  "euromcp.com", "www.euromcp.com",
+  "euromcp.dev", "www.euromcp.dev",
+  "euromcp.eu", "www.euromcp.eu",
+  "eu-ai-toolkit-mvp.netlify.app",
+]);
+
+function checkoutUrlIsEuroMcp(obj: Record<string, any>): boolean {
+  for (const u of [obj.success_url, obj.cancel_url]) {
+    if (typeof u !== "string") continue;
+    try {
+      if (EUROMCP_HOSTS.has(new URL(u).hostname.toLowerCase())) return true;
+    } catch { /* ignore malformed URLs */ }
+  }
+  return false;
+}
+
+/** Another app on the shared Stripe account labels its own sessions (e.g. app: "actvault", which also sets plan: "starter"). */
+function markedAsOtherApp(meta: Record<string, any>): boolean {
+  return typeof meta.app === "string" && meta.app !== "" && meta.app !== "euromcp";
+}
+
+function euroMcpCheckoutPlan(obj: Record<string, any>, cfg: WebhookConfig): Plan | undefined {
+  if (obj.mode !== "subscription") return undefined;
+  const meta = obj.metadata ?? {};
+  if (markedAsOtherApp(meta)) return undefined;
+  const pricePlan = planFromPrice(obj, cfg);
+  // metadata.plan alone is not enough: other apps on this account use the same plan names.
+  const identified = meta.app === "euromcp" || checkoutUrlIsEuroMcp(obj) || !!pricePlan;
+  if (!identified) return undefined;
+  if (isPaidPlan(meta.plan)) return meta.plan;
+  return pricePlan;
+}
+
+/** A subscription object is recognisably EuroMCP when it carries our metadata or one of our prices. */
+function subscriptionIsEuroMcp(obj: Record<string, any>, cfg: WebhookConfig): boolean {
+  const meta = obj.metadata ?? {};
+  if (markedAsOtherApp(meta)) return false;
+  const prices = priceIdsOf(obj);
+  if (prices.length) return !!planFromPrice(obj, cfg) || meta.app === "euromcp";
+  return meta.app === "euromcp" || isPaidPlan(meta.plan);
+}
+
+/**
+ * Keys affected by a subscription event. Keys linked to this exact subscription id are ours.
+ * Falling back to the Stripe customer is only allowed when the subscription itself is
+ * recognisably EuroMCP, and never touches keys bound to a different subscription, so a
+ * foreign subscription of a shared customer cannot change EuroMCP keys.
+ */
+async function keysForSubscriptionEvent(store: KeyStore, obj: Record<string, any>, cfg: WebhookConfig): Promise<ApiKeyRecord[]> {
+  const subId = str(obj.id);
+  const customerId = str(obj.customer);
+  const bySub = subId ? await store.findByStripeSubscription(subId) : [];
+  if (bySub.length) return bySub;
+  if (!customerId || !subscriptionIsEuroMcp(obj, cfg)) return [];
+  const byCustomer = await store.findByStripeCustomer(customerId);
+  return byCustomer.filter((r) => !r.stripeSubscriptionId || r.stripeSubscriptionId === subId);
 }
 
 const str = (v: unknown): string | undefined => (typeof v === "string" ? v : v && typeof v === "object" && typeof (v as any).id === "string" ? (v as any).id : undefined);
@@ -77,10 +168,11 @@ export async function handleStripeEvent(event: StripeEvent, store: KeyStore, cfg
 
   switch (event.type) {
     case "checkout.session.completed": {
+      const plan = euroMcpCheckoutPlan(obj, cfg);
+      if (!plan) return { action: "ignored", detail: "Not a EuroMCP checkout session" };
       const customerId = str(obj.customer);
       const subscriptionId = str(obj.subscription);
       const email: string | undefined = obj.customer_details?.email ?? obj.customer_email ?? undefined;
-      const plan = planFromObject(obj, cfg) ?? "starter";
       // Existing customer re-subscribing: reactivate instead of issuing duplicates.
       const existing = customerId ? await store.findByStripeCustomer(customerId) : [];
       const reusable = existing.find((r) => r.status !== "revoked");
@@ -107,10 +199,7 @@ export async function handleStripeEvent(event: StripeEvent, store: KeyStore, cfg
       return { action: "provisioned", keyId: record.id, plan, apiKey: plaintext };
     }
     case "customer.subscription.updated": {
-      const subId = str(obj.id);
-      const customerId = str(obj.customer);
-      let records = subId ? await store.findByStripeSubscription(subId) : [];
-      if (!records.length && customerId) records = await store.findByStripeCustomer(customerId);
+      const records = await keysForSubscriptionEvent(store, obj, cfg);
       if (!records.length) return { action: "ignored", detail: "No API key for subscription" };
       const plan = planFromObject(obj, cfg);
       const status: string = obj.status ?? "active";
@@ -129,10 +218,7 @@ export async function handleStripeEvent(event: StripeEvent, store: KeyStore, cfg
       return { action: "ignored", detail: "Unhandled subscription status " + status };
     }
     case "customer.subscription.deleted": {
-      const subId = str(obj.id);
-      const customerId = str(obj.customer);
-      let records = subId ? await store.findByStripeSubscription(subId) : [];
-      if (!records.length && customerId) records = await store.findByStripeCustomer(customerId);
+      const records = await keysForSubscriptionEvent(store, obj, cfg);
       if (!records.length) return { action: "ignored", detail: "No API key for subscription" };
       const r = await setStatus(store, records, "revoked");
       return { action: "revoked", keyId: r?.id };
